@@ -306,9 +306,18 @@ func _input(event: InputEvent) -> void:
 
 func _update_aim(delta: float) -> void:
 	aim_dir = _compute_aim_dir()
-	if absf(aim_dir.x) > 0.15 and not attack_kind in ["light", "heavy"] and heavy_charging == false and special_lock <= 0.0:
-		if not (attack_kind == "special"):
+	# Only turn the character from deliberate input (movement keys or mouse aim).
+	# Auto-targeting still steers aim_dir for attacks, but must never flip facing
+	# while standing still, or the Ashenbound would turn away from the fight.
+	if attack_kind in ["light", "heavy"] or heavy_charging or special_lock > 0.0:
+		return
+	if Cfg.aim_mode == "mouse" or mouse_active > 0.0:
+		if absf(aim_dir.x) > 0.15:
 			facing = 1 if aim_dir.x > 0.0 else -1
+		return
+	var ix := Input.get_axis("move_left", "move_right")
+	if absf(ix) > 0.15:
+		facing = 1 if ix > 0.0 else -1
 
 
 func _compute_aim_dir() -> Vector2:

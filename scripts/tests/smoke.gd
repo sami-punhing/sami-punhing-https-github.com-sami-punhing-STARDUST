@@ -208,6 +208,27 @@ func run(m) -> int:
 		Input.action_release("dash")
 		await frames(4)
 		check(is_instance_valid(pl), "player alive after input probe in %s" % rid)
+		# idle facing regression: standing still must keep the direction of the last input,
+		# even when an enemy sits behind the player (auto-target must not flip the sprite)
+		if rid == "fallen":
+			pl.attack_kind = ""
+			pl.special_lock = 0.0
+			pl.heavy_charging = false
+			pl.velocity = Vector2.ZERO
+			var foe = lv.nearest_enemy(pl.global_position, 600.0)
+			if foe == null and lv.enemies.size() > 0:
+				foe = lv.enemies[0]
+			if foe != null and is_instance_valid(foe):
+				foe.global_position = Vector2(pl.global_position.x - 110.0, pl.global_position.y - 4.0)
+				foe.velocity = Vector2.ZERO
+				pl.facing = 1
+				await frames(10)
+				check(pl.facing == 1, "idle facing stays put with enemy behind (auto-target does not flip facing)")
+				Input.action_press("move_left")
+				await frames(8)
+				Input.action_release("move_left")
+				await frames(8)
+				check(pl.facing == -1, "idle facing keeps last input direction after releasing movement")
 		# enemy damage / kill
 		var kills0: int = int(lv.run_local.kills)
 		var target = lv.nearest_enemy(pl.global_position, 5000.0)
