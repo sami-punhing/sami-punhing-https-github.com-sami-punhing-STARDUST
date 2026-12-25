@@ -1,0 +1,10 @@
+# Godot 4 import/cache data
+.godot/
+*.translation
+# Python caches from the asset generators
+tools/__pycache__/
+*.pyc
+__pycache__/
+# Local scratch
+*.tmp
+*.log

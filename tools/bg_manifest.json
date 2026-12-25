@@ -1,0 +1,526 @@
+{
+  "game": "ASHENBOUND",
+  "generator": "tools/gen_bg.py",
+  "deterministic": true,
+  "libraries": [
+    "Pillow",
+    "numpy"
+  ],
+  "view_resolution": [
+    1280,
+    720
+  ],
+  "art_direction": "dark-fantasy pixel art; limited dithered palettes; concentric-step glow halos; no Gaussian blur; no baked text; no downloaded or third-party assets",
+  "tile_size": [
+    32,
+    32
+  ],
+  "total_bytes": 3066036,
+  "outputs": [
+    {
+      "file": "assets/sprites/bg_title.png",
+      "kind": "background",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGB",
+      "opaque": true,
+      "tileable_x": false,
+      "description": "Title screen: ruined kingdom under a bruised twilight sky with the broken Eternal Flame beacon cathedral, pale moon, ash and framing ruins. No baked text.",
+      "bytes": 323168
+    },
+    {
+      "file": "assets/sprites/bg_sanctuary.png",
+      "kind": "background",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGB",
+      "opaque": true,
+      "tileable_x": false,
+      "description": "Sanctuary interior: ruined chapel / forge-hall with arches, broken stained glass, banners, a central warm brazier glow and a readable stone floor band in the bottom 90 px.",
+      "bytes": 292816
+    },
+    {
+      "file": "assets/sprites/bg_r1_far.png",
+      "kind": "parallax_far",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGBA",
+      "opaque": true,
+      "tileable_x": true,
+      "description": "Fallen Kingdom - far layer (opaque sky + distant scenery, tiles horizontally). Twilight indigo sky, pale moon, ruined castle towers, rooftops, broken aqueduct and collapsed bridge, ember windows.",
+      "bytes": 229741,
+      "region": "r1",
+      "region_name": "Fallen Kingdom",
+      "layer": "far"
+    },
+    {
+      "file": "assets/sprites/bg_r1_near.png",
+      "kind": "parallax_near",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGBA",
+      "opaque": false,
+      "tileable_x": true,
+      "description": "Fallen Kingdom - near layer (transparent upper area, silhouette scenery in the lower ~65%, tiles horizontally). Darker rooftops, shattered walls, bare banners and leafless trees.",
+      "bytes": 47786,
+      "region": "r1",
+      "region_name": "Fallen Kingdom",
+      "layer": "near"
+    },
+    {
+      "file": "assets/sprites/bg_r2_far.png",
+      "kind": "parallax_far",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGBA",
+      "opaque": true,
+      "tileable_x": true,
+      "description": "Hollow Mines - far layer (opaque sky + distant scenery, tiles horizontally). Deep teal cavern with huge stalactites and stalagmites, faint cyan/amber crystal veins.",
+      "bytes": 308961,
+      "region": "r2",
+      "region_name": "Hollow Mines",
+      "layer": "far"
+    },
+    {
+      "file": "assets/sprites/bg_r2_near.png",
+      "kind": "parallax_near",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGBA",
+      "opaque": false,
+      "tileable_x": true,
+      "description": "Hollow Mines - near layer (transparent upper area, silhouette scenery in the lower ~65%, tiles horizontally). Dark rock arches, mine support beams, hanging chains, cyan and amber crystal clusters.",
+      "bytes": 55327,
+      "region": "r2",
+      "region_name": "Hollow Mines",
+      "layer": "near"
+    },
+    {
+      "file": "assets/sprites/bg_r3_far.png",
+      "kind": "parallax_far",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGBA",
+      "opaque": true,
+      "tileable_x": true,
+      "description": "Cursed Forest - far layer (opaque sky + distant scenery, tiles horizontally). Sickly green and violet misty forest with layered tree silhouettes, pale violet glow and fireflies.",
+      "bytes": 263222,
+      "region": "r3",
+      "region_name": "Cursed Forest",
+      "layer": "far"
+    },
+    {
+      "file": "assets/sprites/bg_r3_near.png",
+      "kind": "parallax_near",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGBA",
+      "opaque": false,
+      "tileable_x": true,
+      "description": "Cursed Forest - near layer (transparent upper area, silhouette scenery in the lower ~65%, tiles horizontally). Huge gnarled trunks, hanging roots and vines, luminous mushrooms and thorns.",
+      "bytes": 117226,
+      "region": "r3",
+      "region_name": "Cursed Forest",
+      "layer": "near"
+    },
+    {
+      "file": "assets/sprites/bg_r4_far.png",
+      "kind": "parallax_far",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGBA",
+      "opaque": true,
+      "tileable_x": true,
+      "description": "Sunken Cathedral - far layer (opaque sky + distant scenery, tiles horizontally). Drowned blue/indigo cathedral with flooded vault arches, a huge broken stained-glass rose window and light shafts.",
+      "bytes": 200887,
+      "region": "r4",
+      "region_name": "Sunken Cathedral",
+      "layer": "far"
+    },
+    {
+      "file": "assets/sprites/bg_r4_near.png",
+      "kind": "parallax_near",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGBA",
+      "opaque": false,
+      "tileable_x": true,
+      "description": "Sunken Cathedral - near layer (transparent upper area, silhouette scenery in the lower ~65%, tiles horizontally). Giant stone pillars and arches, hanging bells, broken pews and water reflections.",
+      "bytes": 54128,
+      "region": "r4",
+      "region_name": "Sunken Cathedral",
+      "layer": "near"
+    },
+    {
+      "file": "assets/sprites/bg_r5_far.png",
+      "kind": "parallax_far",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGBA",
+      "opaque": true,
+      "tileable_x": true,
+      "description": "Ashen Citadel - far layer (opaque sky + distant scenery, tiles horizontally). Black and crimson citadel under a volcanic sky glow, fortress towers, furnaces, lava and smoke plumes.",
+      "bytes": 296568,
+      "region": "r5",
+      "region_name": "Ashen Citadel",
+      "layer": "far"
+    },
+    {
+      "file": "assets/sprites/bg_r5_near.png",
+      "kind": "parallax_near",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGBA",
+      "opaque": false,
+      "tileable_x": true,
+      "description": "Ashen Citadel - near layer (transparent upper area, silhouette scenery in the lower ~65%, tiles horizontally). Jagged spiked battlements, chains, braziers and lava-lit cracks.",
+      "bytes": 122406,
+      "region": "r5",
+      "region_name": "Ashen Citadel",
+      "layer": "near"
+    },
+    {
+      "file": "assets/sprites/bg_r6_far.png",
+      "kind": "parallax_far",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGBA",
+      "opaque": true,
+      "tileable_x": true,
+      "description": "Heart of Cinders - far layer (opaque sky + distant scenery, tiles horizontally). Surreal swirling ember void with a colossal dying flame column inside a broken cage, broken rings and floating rock islands.",
+      "bytes": 537009,
+      "region": "r6",
+      "region_name": "Heart of Cinders",
+      "layer": "far"
+    },
+    {
+      "file": "assets/sprites/bg_r6_near.png",
+      "kind": "parallax_near",
+      "width": 1280,
+      "height": 720,
+      "mode": "RGBA",
+      "opaque": false,
+      "tileable_x": true,
+      "description": "Heart of Cinders - near layer (transparent upper area, silhouette scenery in the lower ~65%, tiles horizontally). Charred arch ribs, floating embers and crystalline ash spires.",
+      "bytes": 151045,
+      "region": "r6",
+      "region_name": "Heart of Cinders",
+      "layer": "near"
+    },
+    {
+      "file": "assets/sprites/props.png",
+      "kind": "atlas",
+      "width": 256,
+      "height": 128,
+      "mode": "RGBA",
+      "opaque": false,
+      "tileable_x": false,
+      "description": "World prop atlas, 8 columns x 4 rows of 32x32 cells, row-major order 0..31, transparent background.",
+      "bytes": 17337,
+      "columns": 8,
+      "rows": 4,
+      "cell_width": 32,
+      "cell_height": 32,
+      "item_count": 32,
+      "items": [
+        {
+          "index": 0,
+          "name": "chest_closed"
+        },
+        {
+          "index": 1,
+          "name": "chest_open"
+        },
+        {
+          "index": 2,
+          "name": "checkpoint_unlit"
+        },
+        {
+          "index": 3,
+          "name": "checkpoint_lit"
+        },
+        {
+          "index": 4,
+          "name": "waystone"
+        },
+        {
+          "index": 5,
+          "name": "portal"
+        },
+        {
+          "index": 6,
+          "name": "altar"
+        },
+        {
+          "index": 7,
+          "name": "sign"
+        },
+        {
+          "index": 8,
+          "name": "torch"
+        },
+        {
+          "index": 9,
+          "name": "banner_red"
+        },
+        {
+          "index": 10,
+          "name": "statue_knight"
+        },
+        {
+          "index": 11,
+          "name": "tombstone"
+        },
+        {
+          "index": 12,
+          "name": "crystal_cluster"
+        },
+        {
+          "index": 13,
+          "name": "mushroom_glow"
+        },
+        {
+          "index": 14,
+          "name": "hanging_roots"
+        },
+        {
+          "index": 15,
+          "name": "chain_hanging"
+        },
+        {
+          "index": 16,
+          "name": "stained_glass_window"
+        },
+        {
+          "index": 17,
+          "name": "bell"
+        },
+        {
+          "index": 18,
+          "name": "dead_tree"
+        },
+        {
+          "index": 19,
+          "name": "broken_pillar"
+        },
+        {
+          "index": 20,
+          "name": "urn"
+        },
+        {
+          "index": 21,
+          "name": "skull_pile"
+        },
+        {
+          "index": 22,
+          "name": "crystal_shard_tall"
+        },
+        {
+          "index": 23,
+          "name": "old_gear"
+        },
+        {
+          "index": 24,
+          "name": "lore_tablet"
+        },
+        {
+          "index": 25,
+          "name": "shrine"
+        },
+        {
+          "index": 26,
+          "name": "merchant_pack"
+        },
+        {
+          "index": 27,
+          "name": "training_dummy"
+        },
+        {
+          "index": 28,
+          "name": "boss_gate"
+        },
+        {
+          "index": 29,
+          "name": "angel_statue"
+        },
+        {
+          "index": 30,
+          "name": "brazier_bowl"
+        },
+        {
+          "index": 31,
+          "name": "roots_arch"
+        }
+      ],
+      "draw_scale": "1x-3x"
+    },
+    {
+      "file": "assets/sprites/ui_icons.png",
+      "kind": "atlas",
+      "width": 192,
+      "height": 96,
+      "mode": "RGBA",
+      "opaque": false,
+      "tileable_x": false,
+      "description": "UI icon atlas, 8 columns x 4 rows of 24x24 cells, row-major order 0..31, transparent background, light/white-gold linework with region accents.",
+      "bytes": 8414,
+      "columns": 8,
+      "rows": 4,
+      "cell_width": 24,
+      "cell_height": 24,
+      "item_count": 32,
+      "items": [
+        {
+          "index": 0,
+          "name": "sword"
+        },
+        {
+          "index": 1,
+          "name": "bow"
+        },
+        {
+          "index": 2,
+          "name": "staff"
+        },
+        {
+          "index": 3,
+          "name": "heart"
+        },
+        {
+          "index": 4,
+          "name": "flask"
+        },
+        {
+          "index": 5,
+          "name": "soul"
+        },
+        {
+          "index": 6,
+          "name": "dash"
+        },
+        {
+          "index": 7,
+          "name": "crit"
+        },
+        {
+          "index": 8,
+          "name": "shield"
+        },
+        {
+          "index": 9,
+          "name": "boot"
+        },
+        {
+          "index": 10,
+          "name": "lock"
+        },
+        {
+          "index": 11,
+          "name": "key"
+        },
+        {
+          "index": 12,
+          "name": "boon"
+        },
+        {
+          "index": 13,
+          "name": "armor"
+        },
+        {
+          "index": 14,
+          "name": "map"
+        },
+        {
+          "index": 15,
+          "name": "skull"
+        },
+        {
+          "index": 16,
+          "name": "star"
+        },
+        {
+          "index": 17,
+          "name": "crown"
+        },
+        {
+          "index": 18,
+          "name": "ember"
+        },
+        {
+          "index": 19,
+          "name": "clock"
+        },
+        {
+          "index": 20,
+          "name": "check"
+        },
+        {
+          "index": 21,
+          "name": "cross"
+        },
+        {
+          "index": 22,
+          "name": "arrow_right"
+        },
+        {
+          "index": 23,
+          "name": "arrow_left"
+        },
+        {
+          "index": 24,
+          "name": "book"
+        },
+        {
+          "index": 25,
+          "name": "chest"
+        },
+        {
+          "index": 26,
+          "name": "boss"
+        },
+        {
+          "index": 27,
+          "name": "merchant_coin"
+        },
+        {
+          "index": 28,
+          "name": "quest_scroll"
+        },
+        {
+          "index": 29,
+          "name": "eye"
+        },
+        {
+          "index": 30,
+          "name": "sound"
+        },
+        {
+          "index": 31,
+          "name": "gear"
+        }
+      ]
+    },
+    {
+      "file": "assets/sprites/vignette.png",
+      "kind": "overlay",
+      "width": 640,
+      "height": 360,
+      "mode": "RGBA",
+      "opaque": false,
+      "tileable_x": false,
+      "description": "640x360 RGBA black vignette, transparent center, up to ~64%% black at corners and edges, smooth elliptical falloff; stretch over the 1280x720 viewport.",
+      "bytes": 39876
+    },
+    {
+      "file": "assets/sprites/fx_particle.png",
+      "kind": "particle",
+      "width": 8,
+      "height": 8,
+      "mode": "RGBA",
+      "opaque": false,
+      "tileable_x": false,
+      "description": "8x8 RGBA white / alpha-falloff ember dot for particles.",
+      "bytes": 119
+    }
+  ]
+}

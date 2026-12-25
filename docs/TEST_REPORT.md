@@ -1,0 +1,75 @@
+# ASHENBOUND — Test Report
+
+Latest run date: this build. Engine: Godot 4.3.stable (Linux x86_64, headless for smoke, GL Compatibility on display for tour).
+
+## Automated integration suite (`--smoke`)
+
+Command:
+
+```bash
+godot --headless --path . -- --smoke
+```
+
+**Latest result: `=== RESULT: 1110 passed, 0 failed ===`, exit code 0, zero script errors.** (Passed-check count can vary by a few between runs because loot rolls, shop offers and modifier rolls are random.)
+
+The suite boots the real game (autoloads, main scene, real levels, real UI) and drives systems directly and through simulated input:
+
+| Section | What is verified |
+|---|---|
+| [1] Data integrity | Weapon table (25 unique weapons, required keys, order, icons/audio names), 6 rarities, 11 modifiers, 10 skins, 8 armor sets × pieces, 8 upgrades and 16 boons, 39 enemies (required fields, region pools, lore entries), 8 bosses (pattern lists, phases, rewards, music), 6 regions (tiles, backdrops, tracks, pools, colors), 20 lore entries (5 major, one per main region), 4 endings with unlock skins, quest/upgrade/shop data. |
+| [2] Procedural generation | Generation + reachability validation for all 5 main regions across 8 seeds each and for the Cinderheart; all have reachable objective/boss arena; layout hash/signature differs across seeds and repeats for the same seed; extra-room variety and section shuffle honored; Cinderheart validation active. |
+| [3] Sanctuary, UI screens | Profile creation/changes, UI builds every screen (title, confirm_new, credits, intro, settings, region_select, map, quests, inventory, pause, lore, boon, loot, event, reward, death, ending_choice, ending, all six NPC panels and tabs), buttons/toggles act on real state, upgrades/shop/quest/lore/banner actions, shop refresh/purchase, armor equip/mix, boons, companion toggle. |
+| [4] Regions runtime | Enters all 6 regions (Fallen, Hollow Mines, Cursed Forest, Sunken Cathedral, Ashen Citadel, Cinderheart) with real mounting. Per region: mode/tiles/enemy counts/player spawn/map data; simulated movement (right), jump, light combo, heavy, dash; enemy damage/kill and kill counters; secret wall break with heavy attack; projectile spawn/despawn; combat & loot modals; all 25 weapons light/heavy/special probes; chest loot choice, boon pick, events; checkpoints & fast travel; quest banner pickup; all 39 enemy types spawned and probed; **death loop** (`Player._die` → death screen → `Profile.deaths` incremented → return to Sanctuary with player alive). |
+| [5] Boss fights | All 8 bosses fought in sequence: arena activation, intro, phase transitions at thresholds, kill, death handling, reward generation; reward screen opened via real flow, continue returns to Sanctuary for region bosses / stays in Cinderheart for keepers; first-clear unlocks (double jump, ultimate, extra dash, regions unlocked, Cinderheart unlocked after Eternal Warden, Shattered Soul after Mirror Gate); reward pools vary between kills. |
+| [6] Endings, save/load | All 4 endings resolved with real conditions and skin unlocks (restore → Ancient Guardian, destroy → Shadow, guardian → Flameforged, truth → Voidborn); truth gating by major lore + Shattered Soul; profile save/load round-trip via `to_dict`/`from_dict` and export/import save string; settings persistence; region unlocks and meta progress preserved. |
+| [7] UI modals runtime | Real button callbacks for inventory armor cycling, weapon upgrade/temper, shop purchase, lore open/close, merchant modal, event accept/decline, ending choice resolution, death acknowledge, NPC tab switching, pause close, etc., verifying screen transitions and pause state restore. |
+
+Exit-time notes: the headless test quits while UI resources are cached, producing Godot's benign "resources still in use at exit" cleanup message; there are no runtime script errors.
+
+## Visual screenshot tour (`--tour`)
+
+Command:
+
+```bash
+DISPLAY=:0 godot --path . -- --tour     # writes 38 PNGs to /tmp/ashshots/
+```
+
+**Latest result: exit code 0, zero script errors, 38 screenshots captured** covering: title, settings, credits, intro, Sanctuary walk, inventory, world map, region map, quest log, Orla (forge/temper), Archivist bestiary, Vesper shop, Morgrave upgrades, Carrow, Flame Child, region select, Fallen Kingdom combat (light/heavy/special), loot modal, boon modal, boss intro/fight/reward, return to Sanctuary, Hollow Mines, Cursed Forest, Sunken Cathedral, Ashen Citadel, Cinderheart, heart chamber, ending choice, death screen, truth ending, pause.
+
+Selected screenshots are stored in `docs/screenshots/` (32 optimized JPGs). All were inspected for layout issues; the following bugs were found during the tour and fixed before this report:
+
+- Wrapped labels not wrapping when `position` was set before `size` (intro, ending, credits, ending-choice excerpts, NPC dialogue).
+- HUD center-aligned text offset off-screen (boss name/title, phase banner, section title).
+- HUD panels and dialogs overlapping during NPC panels (HUD z-order).
+- Flask row overlapping heal hint and boon pips; weapon card clipping/overlap.
+- HUD transient title/toast leaking between levels (Sanctuary title shown in Hollow Mines).
+- World map footer overlapping the Cinderheart card; region select footer clipping and cards overlapping the back button.
+- Forge/temper/upgrade/shop row buttons clipped outside the scroll area (container min-width blowup; buttons collapsed to slivers after clipping).
+- Loot modal weapon icon covering the item name; intro button overlapping story text; NPC header name overlapping the role label.
+- Quest log text clipped by fixed label heights/overlapping the close button.
+- Boss reward screen not opening in test mode; death-loop test counting the wrong field.
+- Runtime fixes discovered by tests: `enemy.gd` `_count_summons` touching `Boss.summoner_owner`; `hp_bar_delay` field name; missing SFX aliases (`buy`, `forge`, `loot_rare`, `lore_major`, `flame_child` voice).
+
+## Manual verification checklist (performed on the running build)
+
+- Launch → title → New Pilgrimage → intro → Sanctuary: no errors; music fades in; all six NPCs open their panels; portal opens region select; travel to Fallen Kingdom works; camera/parallax/minimap/HUD update correctly.
+- Movement feel: run, jump, double jump (after unlock), wall slide/jump, dash/air dash, ladders, ledge grab, breakable/one-way platforms; pause/inventory/map/quests open and close with keyboard and restore gameplay.
+- Combat: light combos, charged heavy, parry, special, ultimate, healing, weapon swap, enemy telegraphs, statuses, loot pickups, chest modal, boon modal, event modal, checkpoint fast travel, merchant shop.
+- Boss: entering arena starts intro/music/boss bar; phases trigger; death triggers reward screen; Continue returns to Sanctuary/unlocks next region.
+- Death: HP to 0 → death screen stats → Return to Sanctuary → seeds/layout change, meta kept, save persists across relaunch.
+- Endings: heart chamber choices (including locked Truth before requirements); ending text, skin unlock and return to title/Sanctuary.
+- Settings: every toggle/cycle/slider updates config, saves, and applies immediately (FPS counter toggles, FPS limit, fullscreen, graphics presets).
+- Performance: FPS counter shows ~60 FPS at 1280×720 on the test machine in normal play and 58–60 in the screenshot tour (the displayed value drops only when other processes run concurrently).
+
+## Exported build verification
+
+- `godot --headless --path . --export-release "Linux" build/linux/Ashenbound.x86_64` completes with exit 0 and no export warnings affecting content.
+- Output `build/linux/Ashenbound.x86_64` (~83 MB, embedded PCK) launches to the title screen on desktop and runs without script errors.
+- Export filter excludes `scripts/tests/*`, `docs/*`, `build/*`, `*.md`; content includes all scripts, autoloads, scenes, fonts, sprites, SFX and music.
+
+## Known limitations / notes
+
+- Key bindings are defined in `scripts/core/cfg.gd` rather than a in-game rebinding screen (gamepad bindings included).
+- Procedural art/audio is generated for this project and stylised rather than hand-painted/hand-recorded; this keeps the game lightweight and self-contained.
+- The tour and smoke scripts overwrite the local `user://ashenbound_save.json` profile with test state; the save was reset to a clean first-run state after testing.
+- Seed variation and reachability validation run on the real generator; balance is tuned by inspection and simulated combat probes, not by long human playtest sessions.

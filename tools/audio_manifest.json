@@ -1,0 +1,754 @@
+{
+  "generated_by": "tools/gen_audio.py",
+  "sample_rate": 44100,
+  "seed": 10873008,
+  "music": {
+    "menu": {
+      "file": "music/menu.ogg",
+      "duration": 58.182,
+      "bpm": 66,
+      "bars": 16,
+      "loop": true,
+      "description": "Ashen Vigil - brooding dark-fantasy title theme. D minor, 66 BPM, 16 bars. Low D drone, distant choir pad, sparse mournful bells and horn lead, slow low drums.",
+      "size_bytes": 520470
+    },
+    "sanctuary": {
+      "file": "music/sanctuary.ogg",
+      "duration": 54.857,
+      "bpm": 70,
+      "bars": 16,
+      "loop": true,
+      "description": "Hearth of the Unburned - warm, melancholic safe haven. F major, 70 BPM, 16 bars. Rolling harp arpeggios, warm pad, soft low percussion, hopeful horn melody with celesta sparkles.",
+      "size_bytes": 527733
+    },
+    "region1": {
+      "file": "music/region1.ogg",
+      "duration": 53.333,
+      "bpm": 108,
+      "bars": 24,
+      "loop": true,
+      "description": "The Fallen Kingdom - ruined castle/abandoned city battle theme. D minor, 108 BPM, 24 bars. Marching low drums, harpsichord-like plucked arps, brass stabs, horn melody.",
+      "size_bytes": 519112
+    },
+    "region2": {
+      "file": "music/region2.ogg",
+      "duration": 48.0,
+      "bpm": 100,
+      "bars": 20,
+      "loop": true,
+      "description": "The Hollow Mines - deep claustrophobic caverns. E phrygian, 100 BPM, 20 bars. Heavy slow taiko, sub-bass pulses, echoing metallic clanks, crystal bell pings, low pad.",
+      "size_bytes": 450847
+    },
+    "region3": {
+      "file": "music/region3.ogg",
+      "duration": 55.385,
+      "bpm": 104,
+      "bars": 24,
+      "loop": true,
+      "description": "The Cursed Forest - eerie modal woodland. A dorian, 104 BPM, 24 bars. Hand percussion (djembe, shaker, rim), breathy flute lead, plucked arps, dissonant choir pad.",
+      "size_bytes": 532827
+    },
+    "region4": {
+      "file": "music/region4.ogg",
+      "duration": 54.545,
+      "bpm": 88,
+      "bars": 20,
+      "loop": true,
+      "description": "The Sunken Cathedral - sacred and drowned. C minor, 88 BPM, 16 bars. Organ chords, slow choir, deep bell tolls, sparse low drums, sub drone.",
+      "size_bytes": 505806
+    },
+    "region5": {
+      "file": "music/region5.ogg",
+      "duration": 53.333,
+      "bpm": 126,
+      "bars": 28,
+      "loop": true,
+      "description": "The Ashen Citadel - final fortress assault. F minor, 126 BPM, 28 bars. Driving distorted bass, war drums, brass-synth stabs, urgent arps, choir swells.",
+      "size_bytes": 530644
+    },
+    "boss": {
+      "file": "music/boss.ogg",
+      "duration": 51.2,
+      "bpm": 150,
+      "bars": 32,
+      "loop": true,
+      "description": "Crown of Rust - region boss 1-4 battle theme. E minor, 150 BPM, 32 bars. Fast drums, chugging distorted bass, menacing synth lead, choir stabs.",
+      "size_bytes": 507232
+    },
+    "boss_warden": {
+      "file": "music/boss_warden.ogg",
+      "duration": 56.104,
+      "bpm": 154,
+      "bars": 36,
+      "loop": true,
+      "description": "The Eternal Warden - final main boss theme. C minor, 154 BPM, 36 bars. Grander 12/8 triple-time variation of the boss theme: rolling war toms, full choir, brass, heroic lead.",
+      "size_bytes": 535112
+    },
+    "boss_heart": {
+      "file": "music/boss_heart.ogg",
+      "duration": 53.333,
+      "bpm": 144,
+      "bars": 32,
+      "loop": true,
+      "description": "Cinderheart - Flame Devourer / Forgotten King. F# minor, 144 BPM, 32 bars. Fiery relentless heavy drums, distorted bass, dramatic lead, furnace choir, ember arps.",
+      "size_bytes": 524281
+    },
+    "boss_shattered": {
+      "file": "music/boss_shattered.ogg",
+      "duration": 53.333,
+      "bpm": 162,
+      "bars": 36,
+      "loop": true,
+      "description": "The Shattered Soul - hidden true final boss. D minor, 162 BPM, 36 bars. Chaotic quick arps, dissonant choir, heavy double-kick drums, cathartic lead.",
+      "size_bytes": 550487
+    },
+    "victory": {
+      "file": "music/victory.ogg",
+      "duration": 37.895,
+      "bpm": 76,
+      "bars": 12,
+      "loop": true,
+      "description": "Ash and Morning - solemn, luminous ending theme. D major, 76 BPM, 12 bars. Warm pad, bells, slow horn melody, resolves to D major; loops back to its own opening.",
+      "size_bytes": 382407
+    }
+  },
+  "sfx": {
+    "jump": {
+      "file": "sfx/jump.wav",
+      "duration": 0.16,
+      "description": "Player jump: soft rising chirp with a small air puff.",
+      "size_bytes": 14156
+    },
+    "double_jump": {
+      "file": "sfx/double_jump.wav",
+      "duration": 0.19,
+      "description": "Double jump: higher sparkling chirp with an airy swirl.",
+      "size_bytes": 16802
+    },
+    "wall_jump": {
+      "file": "sfx/wall_jump.wav",
+      "duration": 0.18,
+      "description": "Wall jump: gritty scrape plus a springy low chirp.",
+      "size_bytes": 15920
+    },
+    "land": {
+      "file": "sfx/land.wav",
+      "duration": 0.2,
+      "description": "Landing thud: low body thump with a soft dust puff.",
+      "size_bytes": 17684
+    },
+    "dash": {
+      "file": "sfx/dash.wav",
+      "duration": 0.23,
+      "description": "Dash: fast airy whoosh with a downward doppler tone.",
+      "size_bytes": 20330
+    },
+    "parry": {
+      "file": "sfx/parry.wav",
+      "duration": 0.14,
+      "description": "Parry whiff / setup: quick metallic shing.",
+      "size_bytes": 12392
+    },
+    "parry_success": {
+      "file": "sfx/parry_success.wav",
+      "duration": 0.52,
+      "description": "Successful parry: bright resonant clang, sparkle and whoosh tail.",
+      "size_bytes": 45908
+    },
+    "hurt": {
+      "file": "sfx/hurt.wav",
+      "duration": 0.29,
+      "description": "Player hurt: sharp distorted downward buzz.",
+      "size_bytes": 25622
+    },
+    "death": {
+      "file": "sfx/death.wav",
+      "duration": 0.98,
+      "description": "Player death: falling minor tone, low boom and dark tail.",
+      "size_bytes": 86480
+    },
+    "respawn": {
+      "file": "sfx/respawn.wav",
+      "duration": 0.85,
+      "description": "Respawn: rising shimmer with chimes and airy swell.",
+      "size_bytes": 75014
+    },
+    "heal": {
+      "file": "sfx/heal.wav",
+      "duration": 0.68,
+      "description": "Heal: warm ascending chime arpeggio with soft pad.",
+      "size_bytes": 60020
+    },
+    "ledge_grab": {
+      "file": "sfx/ledge_grab.wav",
+      "duration": 0.14,
+      "description": "Ledge grab: short scrape and soft hand thud.",
+      "size_bytes": 12392
+    },
+    "hit_light": {
+      "file": "sfx/hit_light.wav",
+      "duration": 0.13,
+      "description": "Light hit: short snappy impact.",
+      "size_bytes": 11510
+    },
+    "hit_heavy": {
+      "file": "sfx/hit_heavy.wav",
+      "duration": 0.24,
+      "description": "Heavy hit: low thump with crunchy noise.",
+      "size_bytes": 21212
+    },
+    "hit_crit": {
+      "file": "sfx/hit_crit.wav",
+      "duration": 0.34,
+      "description": "Critical hit: bright crack with ringing metallic ping.",
+      "size_bytes": 30032
+    },
+    "hit_finish": {
+      "file": "sfx/hit_finish.wav",
+      "duration": 0.56,
+      "description": "Finishing blow: heavy boom, metallic ring and debris tail.",
+      "size_bytes": 49436
+    },
+    "enemy_hurt": {
+      "file": "sfx/enemy_hurt.wav",
+      "duration": 0.21,
+      "description": "Enemy hurt: wet snapping growl.",
+      "size_bytes": 18566
+    },
+    "enemy_die": {
+      "file": "sfx/enemy_die.wav",
+      "duration": 0.56,
+      "description": "Enemy dies: descending growl, crumble and poof.",
+      "size_bytes": 49436
+    },
+    "enemy_telegraph": {
+      "file": "sfx/enemy_telegraph.wav",
+      "duration": 0.27,
+      "description": "Enemy attack warning: quick rising tick and hiss.",
+      "size_bytes": 23858
+    },
+    "boss_hurt": {
+      "file": "sfx/boss_hurt.wav",
+      "duration": 0.4,
+      "description": "Boss hurt: deep, distorted growl.",
+      "size_bytes": 35324
+    },
+    "boss_roar": {
+      "file": "sfx/boss_roar.wav",
+      "duration": 1.25,
+      "description": "Boss roar: low formant growl with flutter and rumble.",
+      "size_bytes": 110294
+    },
+    "boss_die": {
+      "file": "sfx/boss_die.wav",
+      "duration": 1.6,
+      "description": "Boss death: long descending roar, quake and fading ring.",
+      "size_bytes": 141164
+    },
+    "explosion": {
+      "file": "sfx/explosion.wav",
+      "duration": 0.9,
+      "description": "Explosion: bright noise burst, sub boom and rumbling tail.",
+      "size_bytes": 79424
+    },
+    "shoot": {
+      "file": "sfx/shoot.wav",
+      "duration": 0.17,
+      "description": "Ranged shot: quick laser 'pew'.",
+      "size_bytes": 15038
+    },
+    "magic": {
+      "file": "sfx/magic.wav",
+      "duration": 0.48,
+      "description": "Arcane cast: rising sparkle cluster with airy swirl.",
+      "size_bytes": 42380
+    },
+    "arrow": {
+      "file": "sfx/arrow.wav",
+      "duration": 0.22,
+      "description": "Arrow release: bowstring twang and airy flight.",
+      "size_bytes": 19448
+    },
+    "fire": {
+      "file": "sfx/fire.wav",
+      "duration": 0.56,
+      "description": "Fire burst: roaring filtered noise with crackle.",
+      "size_bytes": 49436
+    },
+    "ice": {
+      "file": "sfx/ice.wav",
+      "duration": 0.52,
+      "description": "Ice spell: glassy high tinkles over a cold hiss.",
+      "size_bytes": 45908
+    },
+    "lightning": {
+      "file": "sfx/lightning.wav",
+      "duration": 0.6,
+      "description": "Lightning strike: sharp crack, electric zap and thunder rumble.",
+      "size_bytes": 52964
+    },
+    "void": {
+      "file": "sfx/void.wav",
+      "duration": 0.78,
+      "description": "Void magic: dark reversed swell and sub drop.",
+      "size_bytes": 68840
+    },
+    "chain": {
+      "file": "sfx/chain.wav",
+      "duration": 0.36,
+      "description": "Chain rattle: fast cluster of metallic links.",
+      "size_bytes": 31796
+    },
+    "shield_block": {
+      "file": "sfx/shield_block.wav",
+      "duration": 0.31,
+      "description": "Shield block: dull metallic clang and thud.",
+      "size_bytes": 27386
+    },
+    "break": {
+      "file": "sfx/break.wav",
+      "duration": 0.45,
+      "description": "Object breaks: brittle crack with scattering shards.",
+      "size_bytes": 39734
+    },
+    "summon": {
+      "file": "sfx/summon.wav",
+      "duration": 0.78,
+      "description": "Summon: rising choral cluster and swirl.",
+      "size_bytes": 68840
+    },
+    "heal_cultist": {
+      "file": "sfx/heal_cultist.wav",
+      "duration": 0.64,
+      "description": "Cultist heal: soft eerie rising chimes and warm hum.",
+      "size_bytes": 56492
+    },
+    "burrow": {
+      "file": "sfx/burrow.wav",
+      "duration": 0.56,
+      "description": "Burrowing: earthy rumbling slide under the ground.",
+      "size_bytes": 49436
+    },
+    "teleport": {
+      "file": "sfx/teleport.wav",
+      "duration": 0.45,
+      "description": "Teleport: quick up-down FM zip with shimmer.",
+      "size_bytes": 39734
+    },
+    "bell": {
+      "file": "sfx/bell.wav",
+      "duration": 0.9,
+      "description": "Bell strike: clear mid-sized bell with inharmonic shimmer.",
+      "size_bytes": 79424
+    },
+    "wave": {
+      "file": "sfx/wave.wav",
+      "duration": 0.56,
+      "description": "Shockwave: wide sweeping whoosh with low punch.",
+      "size_bytes": 49436
+    },
+    "slam": {
+      "file": "sfx/slam.wav",
+      "duration": 0.6,
+      "description": "Ground slam: heavy low impact with crunch and debris.",
+      "size_bytes": 52964
+    },
+    "atk_rustfang": {
+      "file": "sfx/atk_rustfang.wav",
+      "duration": 0.27,
+      "description": "Rustfang sword swing: gritty, slightly rusty slash.",
+      "size_bytes": 23858
+    },
+    "atk_gravebreaker": {
+      "file": "sfx/atk_gravebreaker.wav",
+      "duration": 0.42,
+      "description": "Gravebreaker greatsword swing: deep, heavy whoosh.",
+      "size_bytes": 37088
+    },
+    "atk_blood_reaper": {
+      "file": "sfx/atk_blood_reaper.wav",
+      "duration": 0.44,
+      "description": "Blood Reaper scythe swing: wide whistling arc with wet edge.",
+      "size_bytes": 38852
+    },
+    "atk_twin_ashes": {
+      "file": "sfx/atk_twin_ashes.wav",
+      "duration": 0.27,
+      "description": "Twin Ashes dual daggers: two rapid, light slashes.",
+      "size_bytes": 23858
+    },
+    "atk_iron_verdict": {
+      "file": "sfx/atk_iron_verdict.wav",
+      "duration": 0.4,
+      "description": "Iron Verdict warhammer swing: heavy whoosh with a low metallic hum.",
+      "size_bytes": 35324
+    },
+    "atk_storm_pike": {
+      "file": "sfx/atk_storm_pike.wav",
+      "duration": 0.23,
+      "description": "Storm Pike thrust: fast air rip with an electric crackle.",
+      "size_bytes": 20330
+    },
+    "atk_hollow_claws": {
+      "file": "sfx/atk_hollow_claws.wav",
+      "duration": 0.27,
+      "description": "Hollow Claws rake: three jagged, rasping swipes.",
+      "size_bytes": 23858
+    },
+    "atk_bonecrusher": {
+      "file": "sfx/atk_bonecrusher.wav",
+      "duration": 0.33,
+      "description": "Bonecrusher club swing: dull whoosh ending in a bony clack.",
+      "size_bytes": 29150
+    },
+    "atk_moonblade": {
+      "file": "sfx/atk_moonblade.wav",
+      "duration": 0.36,
+      "description": "Moonblade slash: clear singing steel ring over an airy cut.",
+      "size_bytes": 31796
+    },
+    "atk_chainfang": {
+      "file": "sfx/atk_chainfang.wav",
+      "duration": 0.4,
+      "description": "Chainfang flail: rattling chain links and a whipping swing.",
+      "size_bytes": 35324
+    },
+    "atk_ashen_bow": {
+      "file": "sfx/atk_ashen_bow.wav",
+      "duration": 0.3,
+      "description": "Ashen Bow shot: string twang, zipping arrow and airy release.",
+      "size_bytes": 26504
+    },
+    "atk_repeater_crossbow": {
+      "file": "sfx/atk_repeater_crossbow.wav",
+      "duration": 0.24,
+      "description": "Repeater crossbow: mechanical clack, thunk and short bolt zip.",
+      "size_bytes": 21212
+    },
+    "atk_soul_cannon": {
+      "file": "sfx/atk_soul_cannon.wav",
+      "duration": 0.54,
+      "description": "Soul Cannon: massive thump, noise blast and ghostly wail.",
+      "size_bytes": 47672
+    },
+    "atk_throwing_blades": {
+      "file": "sfx/atk_throwing_blades.wav",
+      "duration": 0.28,
+      "description": "Throwing blades: spinning metallic flutter and whir.",
+      "size_bytes": 24740
+    },
+    "atk_flame_launcher": {
+      "file": "sfx/atk_flame_launcher.wav",
+      "duration": 0.48,
+      "description": "Flame launcher: roaring fire burst with crackles.",
+      "size_bytes": 42380
+    },
+    "atk_frost_needle": {
+      "file": "sfx/atk_frost_needle.wav",
+      "duration": 0.23,
+      "description": "Frost needle: bright icy tink with a fast zipping hiss.",
+      "size_bytes": 20330
+    },
+    "atk_phantom_daggers": {
+      "file": "sfx/atk_phantom_daggers.wav",
+      "duration": 0.32,
+      "description": "Phantom daggers: eerie reversed whoosh and two ghostly shings.",
+      "size_bytes": 28268
+    },
+    "atk_void_staff": {
+      "file": "sfx/atk_void_staff.wav",
+      "duration": 0.56,
+      "description": "Void staff: dark sub swell with a downward pitch drop.",
+      "size_bytes": 49436
+    },
+    "atk_ember_wand": {
+      "file": "sfx/atk_ember_wand.wav",
+      "duration": 0.26,
+      "description": "Ember wand: bright ember pop, crackle and a tiny sparkle.",
+      "size_bytes": 22976
+    },
+    "atk_frost_orb": {
+      "file": "sfx/atk_frost_orb.wav",
+      "duration": 0.48,
+      "description": "Frost orb cast: glassy chord tinkle over cold air.",
+      "size_bytes": 42380
+    },
+    "atk_storm_grimoire": {
+      "file": "sfx/atk_storm_grimoire.wav",
+      "duration": 0.38,
+      "description": "Storm grimoire: electric zap with crackling static and page rustle.",
+      "size_bytes": 33560
+    },
+    "atk_blood_sigil": {
+      "file": "sfx/atk_blood_sigil.wav",
+      "duration": 0.48,
+      "description": "Blood sigil: wet squelch and a dissonant low throb.",
+      "size_bytes": 42380
+    },
+    "atk_duskrend": {
+      "file": "sfx/atk_duskrend.wav",
+      "duration": 0.42,
+      "description": "Duskrend greatsword: dark sweeping slash with a resonant ring.",
+      "size_bytes": 37088
+    },
+    "atk_cinder_javelin": {
+      "file": "sfx/atk_cinder_javelin.wav",
+      "duration": 0.38,
+      "description": "Cinder javelin: fast fiery whoosh with a throwing zip.",
+      "size_bytes": 33560
+    },
+    "atk_wraith_bell": {
+      "file": "sfx/atk_wraith_bell.wav",
+      "duration": 0.64,
+      "description": "Wraith bell strike: resonant gong-bell with spectral whoosh.",
+      "size_bytes": 56492
+    },
+    "pickup": {
+      "file": "sfx/pickup.wav",
+      "duration": 0.24,
+      "description": "Item pickup: light two-note rise with a soft pop.",
+      "size_bytes": 21212
+    },
+    "soul": {
+      "file": "sfx/soul.wav",
+      "duration": 0.44,
+      "description": "Soul collected: breathy rising whisper with a faint ethereal bell.",
+      "size_bytes": 38852
+    },
+    "chest_open": {
+      "file": "sfx/chest_open.wav",
+      "duration": 0.78,
+      "description": "Chest opening: creaking hinge, latch clunk and reward shimmer.",
+      "size_bytes": 68840
+    },
+    "lore": {
+      "file": "sfx/lore.wav",
+      "duration": 0.65,
+      "description": "Lore discovered: parchment rustle and a soft mysterious bell.",
+      "size_bytes": 57374
+    },
+    "checkpoint": {
+      "file": "sfx/checkpoint.wav",
+      "duration": 1.1,
+      "description": "Checkpoint lit: warm deep bell with a soft rising pad shimmer.",
+      "size_bytes": 97064
+    },
+    "portal": {
+      "file": "sfx/portal.wav",
+      "duration": 1.2,
+      "description": "Portal opens: swirling whoosh rising into an airy choral shimmer.",
+      "size_bytes": 105884
+    },
+    "gate": {
+      "file": "sfx/gate.wav",
+      "duration": 1.0,
+      "description": "Heavy gate: stone grinding rumble ending in a metal lock clunk.",
+      "size_bytes": 88244
+    },
+    "reward": {
+      "file": "sfx/reward.wav",
+      "duration": 0.9,
+      "description": "Reward granted: bright rising arpeggio with shimmer.",
+      "size_bytes": 79424
+    },
+    "skin": {
+      "file": "sfx/skin.wav",
+      "duration": 0.45,
+      "description": "Skin equipped: cloth swish with a soft chime.",
+      "size_bytes": 39734
+    },
+    "ui_move": {
+      "file": "sfx/ui_move.wav",
+      "duration": 0.08,
+      "description": "Menu cursor move: tiny soft tick.",
+      "size_bytes": 7100
+    },
+    "ui_confirm": {
+      "file": "sfx/ui_confirm.wav",
+      "duration": 0.2,
+      "description": "Menu confirm: soft two-tone rising chime.",
+      "size_bytes": 17684
+    },
+    "ui_back": {
+      "file": "sfx/ui_back.wav",
+      "duration": 0.15,
+      "description": "Menu back: soft lower blip.",
+      "size_bytes": 13274
+    },
+    "purchase": {
+      "file": "sfx/purchase.wav",
+      "duration": 0.38,
+      "description": "Purchase: coin clink, second clink and a cheerful chime.",
+      "size_bytes": 33560
+    },
+    "denied": {
+      "file": "sfx/denied.wav",
+      "duration": 0.24,
+      "description": "Action denied: low double buzz.",
+      "size_bytes": 21212
+    },
+    "equip": {
+      "file": "sfx/equip.wav",
+      "duration": 0.38,
+      "description": "Equip weapon: leather creak, metal click and short steel ring.",
+      "size_bytes": 33560
+    },
+    "quest": {
+      "file": "sfx/quest.wav",
+      "duration": 0.82,
+      "description": "Quest updated: scroll unfurl and a short bright bell motif.",
+      "size_bytes": 72368
+    },
+    "ending": {
+      "file": "sfx/ending.wav",
+      "duration": 1.6,
+      "description": "Ending fanfare: warm swelling D major chord, bells and shimmering choir.",
+      "size_bytes": 141164
+    },
+    "open_map": {
+      "file": "sfx/open_map.wav",
+      "duration": 0.35,
+      "description": "Open map: parchment unfolding rustle.",
+      "size_bytes": 30914
+    },
+    "voice_blacksmith": {
+      "file": "sfx/voice_blacksmith.wav",
+      "duration": 0.11,
+      "description": "Blacksmith voice blip: gruff low blip.",
+      "size_bytes": 9746
+    },
+    "voice_archivist": {
+      "file": "sfx/voice_archivist.wav",
+      "duration": 0.09,
+      "description": "Archivist voice blip: soft breathy mid-high blip.",
+      "size_bytes": 7982
+    },
+    "voice_merchant": {
+      "file": "sfx/voice_merchant.wav",
+      "duration": 0.1,
+      "description": "Merchant voice blip: nasal quick blip.",
+      "size_bytes": 8864
+    },
+    "voice_bonekeeper": {
+      "file": "sfx/voice_bonekeeper.wav",
+      "duration": 0.12,
+      "description": "Bonekeeper voice blip: dry rattling triple-click.",
+      "size_bytes": 10628
+    },
+    "voice_knight": {
+      "file": "sfx/voice_knight.wav",
+      "duration": 0.1,
+      "description": "Knight voice blip: firm low-mid blip.",
+      "size_bytes": 8864
+    },
+    "voice_child": {
+      "file": "sfx/voice_child.wav",
+      "duration": 0.085,
+      "description": "Child voice blip: bright high blip.",
+      "size_bytes": 7542
+    },
+    "voice_flame": {
+      "file": "sfx/voice_flame.wav",
+      "duration": 0.1,
+      "description": "Flame voice blip: crackly wobbling blip.",
+      "size_bytes": 8864
+    },
+    "boss_intro_iron_regent": {
+      "file": "sfx/boss_intro_iron_regent.wav",
+      "duration": 2.0,
+      "description": "Iron Regent intro: hammered anvil clangs, low horn swell and drum boom.",
+      "size_bytes": 176444
+    },
+    "boss_intro_buried_titan": {
+      "file": "sfx/boss_intro_buried_titan.wav",
+      "duration": 2.3,
+      "description": "Buried Titan intro: deep subterranean rumble, quaking thuds and a huge low horn.",
+      "size_bytes": 202904
+    },
+    "boss_intro_hollow_stag": {
+      "file": "sfx/boss_intro_hollow_stag.wav",
+      "duration": 2.1,
+      "description": "Hollow Stag intro: mournful bell toll, echoing horn call and creaking wind.",
+      "size_bytes": 185264
+    },
+    "boss_intro_silent_saint": {
+      "file": "sfx/boss_intro_silent_saint.wav",
+      "duration": 2.3,
+      "description": "Silent Saint intro: solemn choir swell, deep bell toll and soft boom.",
+      "size_bytes": 202904
+    },
+    "boss_intro_eternal_warden": {
+      "file": "sfx/boss_intro_eternal_warden.wav",
+      "duration": 2.1,
+      "description": "Eternal Warden intro: rattling chains, shield slam and grim low horn.",
+      "size_bytes": 185264
+    },
+    "boss_intro_flame_devourer": {
+      "file": "sfx/boss_intro_flame_devourer.wav",
+      "duration": 2.2,
+      "description": "Flame Devourer intro: erupting fire roar, furnace growl and dark horn.",
+      "size_bytes": 194084
+    },
+    "boss_intro_forgotten_king": {
+      "file": "sfx/boss_intro_forgotten_king.wav",
+      "duration": 2.3,
+      "description": "Forgotten King intro: regal brass chord, timpani-like booms and crown bell.",
+      "size_bytes": 202904
+    },
+    "boss_intro_shattered_soul": {
+      "file": "sfx/boss_intro_shattered_soul.wav",
+      "duration": 2.2,
+      "description": "Shattered Soul intro: dissonant choir cluster, reversed swell and glass crack.",
+      "size_bytes": 194084
+    },
+    "boss_die_iron_regent": {
+      "file": "sfx/boss_die_iron_regent.wav",
+      "duration": 1.9,
+      "description": "Iron Regent death: collapsing anvil clangs, dying growl and final boom.",
+      "size_bytes": 167624
+    },
+    "boss_die_buried_titan": {
+      "file": "sfx/boss_die_buried_titan.wav",
+      "duration": 2.3,
+      "description": "Buried Titan death: collapsing rumble, cracking rock and fading sub boom.",
+      "size_bytes": 202904
+    },
+    "boss_die_hollow_stag": {
+      "file": "sfx/boss_die_hollow_stag.wav",
+      "duration": 2.0,
+      "description": "Hollow Stag death: falling bell tones, last airy exhale and soft thud.",
+      "size_bytes": 176444
+    },
+    "boss_die_silent_saint": {
+      "file": "sfx/boss_die_silent_saint.wav",
+      "duration": 2.2,
+      "description": "Silent Saint death: choir chord descending into a low toll and soft boom.",
+      "size_bytes": 194084
+    },
+    "boss_die_eternal_warden": {
+      "file": "sfx/boss_die_eternal_warden.wav",
+      "duration": 2.0,
+      "description": "Eternal Warden death: chains scattering, shield clatter, low groan and boom.",
+      "size_bytes": 176444
+    },
+    "boss_die_flame_devourer": {
+      "file": "sfx/boss_die_flame_devourer.wav",
+      "duration": 2.1,
+      "description": "Flame Devourer death: fireburst, hissing extinguisher and dying growl.",
+      "size_bytes": 185264
+    },
+    "boss_die_forgotten_king": {
+      "file": "sfx/boss_die_forgotten_king.wav",
+      "duration": 2.3,
+      "description": "Forgotten King death: collapsing brass chord, gong, falling thuds and ashes.",
+      "size_bytes": 202904
+    },
+    "boss_die_shattered_soul": {
+      "file": "sfx/boss_die_shattered_soul.wav",
+      "duration": 2.1,
+      "description": "Shattered Soul death: glass shatter cascade, falling dissonant tones and boom.",
+      "size_bytes": 185264
+    }
+  },
+  "total_size_bytes": 12742344
+}
