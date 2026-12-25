@@ -224,6 +224,12 @@ func run(m) -> int:
 				pl.facing = 1
 				await frames(10)
 				check(pl.facing == 1, "idle facing stays put with enemy behind (auto-target does not flip facing)")
+				# clicking an attack used to mark the mouse as active and face the cursor;
+				# auto aim must ignore mouse activity for facing entirely
+				pl.mouse_active = 2.5
+				await frames(8)
+				check(pl.facing == 1, "idle facing ignores mouse activity in Auto aim mode")
+				pl.mouse_active = 0.0
 				Input.action_press("move_left")
 				await frames(8)
 				Input.action_release("move_left")

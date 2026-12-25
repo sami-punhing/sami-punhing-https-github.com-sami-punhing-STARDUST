@@ -306,12 +306,13 @@ func _input(event: InputEvent) -> void:
 
 func _update_aim(delta: float) -> void:
 	aim_dir = _compute_aim_dir()
-	# Only turn the character from deliberate input (movement keys or mouse aim).
-	# Auto-targeting still steers aim_dir for attacks, but must never flip facing
-	# while standing still, or the Ashenbound would turn away from the fight.
+	# Facing follows movement keys only (or the mouse in explicit Mouse aim mode).
+	# Auto-targeting still steers aim_dir for attacks, but must never flip the
+	# character while standing still — not from nearby enemies, and not from the
+	# cursor position after clicking an attack (mouse activity is ignored in Auto aim).
 	if attack_kind in ["light", "heavy"] or heavy_charging or special_lock > 0.0:
 		return
-	if Cfg.aim_mode == "mouse" or mouse_active > 0.0:
+	if Cfg.aim_mode == "mouse" and DisplayServer.get_name() != "headless":
 		if absf(aim_dir.x) > 0.15:
 			facing = 1 if aim_dir.x > 0.0 else -1
 		return
@@ -322,16 +323,15 @@ func _update_aim(delta: float) -> void:
 
 func _compute_aim_dir() -> Vector2:
 	var center := global_position + Vector2(0, -28)
-	var use_mouse: bool = Cfg.aim_mode == "mouse" or (Cfg.aim_mode == "auto" and mouse_active > 0.0)
-	if use_mouse and DisplayServer.get_name() != "headless":
+	if Cfg.aim_mode == "mouse" and DisplayServer.get_name() != "headless":
 		var m := get_global_mouse_position() - center
 		if m.length() > 12.0:
 			return m.normalized()
-	# keyboard aim: auto-target the nearest enemy in a generous cone, else use facing
+	# auto aim: auto-target the nearest enemy IN FRONT of the current facing, else use facing
 	var target = level.nearest_enemy(center, 520.0) if level != null else null
 	if target != null:
 		var to: Vector2 = (target.position + Vector2(0, -target.hurt_height * 0.5)) - center
-		if to.length() > 3.0:
+		if to.length() > 3.0 and to.x * float(facing) >= -8.0:
 			return to.normalized()
 	var d := Vector2(facing, 0.0)
 	if Input.is_action_pressed("move_up") and not Input.is_action_pressed("move_down"):
@@ -1950,14 +1950,10 @@ func _try_parry_start() -> void:
 		return
 	parry_timer = float(st.parry_window)
 	parry_cd = float(st.parry_window) + 0.62
-	# face the nearest threat or input direction
+	# parry is omnidirectional; only turn if the player is actively steering
 	var ix := Input.get_axis("move_left", "move_right")
 	if absf(ix) > 0.2:
 		facing = 1 if ix > 0.0 else -1
-	else:
-		var t = level.nearest_enemy(global_position + Vector2(0, -28), 180.0)
-		if t != null:
-			facing = 1 if t.position.x >= global_position.x else -1
 	Sfx.play("parry", -4.0)
 	level.fx.popup(global_position + Vector2(0, -76), "PARRY", Color("#bfe9ff"), 14, 0.35)
 
