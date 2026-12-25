@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# CHI — launch ASHENBOUND from any terminal.
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+exec ./build/linux/Ashenbound.x86_64 "$@"

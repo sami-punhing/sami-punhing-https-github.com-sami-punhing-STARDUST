@@ -14,6 +14,12 @@ You are the **Ashenbound** — an ancient soldier revived by a blue flame in you
 ./build/linux/Ashenbound.x86_64
 ```
 
+Or, from any terminal on this machine, use the installed launcher:
+
+```bash
+CHI        # also works lowercase: chi
+```
+
 **Or run from source with Godot 4.3:**
 
 ```bash

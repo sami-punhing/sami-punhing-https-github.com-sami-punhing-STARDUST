@@ -391,6 +391,39 @@ func _combat_and_loot_tests(lv) -> void:
 	Input.action_release("heavy")
 	Input.action_release("special")
 	check(is_instance_valid(lv.player), "player alive after all 25 weapon probes")
+	# real interact path: standing at a chest shows the [E] prompt and E opens it
+	if lv.chests.size() >= 2:
+		var e_chest: int = lv.chests.size() - 1
+		# use a normal, revealed, unopened chest with a known index
+		for ci in range(lv.chests.size()):
+			if not bool(lv.chests[ci].opened) and not bool(lv.chests[ci].secret):
+				e_chest = ci
+				break
+		var ech: Dictionary = lv.chests[e_chest]
+		ech.opened = false
+		ech.revealed = true
+		pl.global_position = ech.pos + Vector2(0.0, -2.0)
+		pl.velocity = Vector2.ZERO
+		pl.invuln = 3.0
+		await frames(4)
+		check(lv.interact_prompt.contains("Open Chest"), "chest shows [E] Open Chest prompt (got '%s')" % lv.interact_prompt)
+		var potion_trials: int = 0
+		for ti in range(200):
+			if lv._chest_potion_roll():
+				potion_trials += 1
+		check(potion_trials >= 70 and potion_trials <= 130, "chest health potion roll is ~50%% (%d/200)" % potion_trials)
+		Input.action_press("interact")
+		await frames(2)
+		Input.action_release("interact")
+		await frames(2)
+		check(bool(ech.opened), "pressing E opens the chest")
+		if main.ui.screen == "loot":
+			check(true, "chest loot modal opened from E interaction")
+			main.resolve_loot(e_chest, "salvage")
+			await frames(1)
+		else:
+			check(main.ui.screen == "", "non-loot chest gives its reward directly")
+		check(not get_tree().paused, "gameplay resumes after chest opening")
 	# loot modal flows (use a real chest slot so the Level handler resolves it)
 	Profile.run.weapons = []
 	Profile.run.active = 0

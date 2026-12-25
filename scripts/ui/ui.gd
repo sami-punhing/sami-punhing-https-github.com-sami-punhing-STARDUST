@@ -1734,8 +1734,8 @@ func _boon_pick(idx: int, boon_id: String) -> void:
 # ===========================================================================
 # LOOT CHOICE
 # ===========================================================================
-func open_loot(inst: Dictionary, idx: int, title: String = "Chest Find") -> void:
-	set_screen("loot", {"inst": inst, "idx": idx, "title": title})
+func open_loot(inst: Dictionary, idx: int, title: String = "Chest Find", note: String = "") -> void:
+	set_screen("loot", {"inst": inst, "idx": idx, "title": title, "note": note})
 
 
 func _build_loot() -> void:
@@ -1786,6 +1786,9 @@ func _build_loot() -> void:
 	_label("Active now: " + act_txt, 330, my + 8, 620, 13, Color(0.85, 0.82, 0.76), false, true, 24.0)
 	_label("Slot B: " + off_txt, 330, my + 34, 620, 13, Color(0.8, 0.77, 0.72), false)
 	var sal: int = int(32.0 + 15.0 * float(int(inst.get("rarity", 0))))
+	var note_txt: String = str(data.get("note", ""))
+	if note_txt != "":
+		_label("✚ " + note_txt, 330, 520, 620, 14, Color("#ffb3b8"), true, true, 44.0)
 	var by: float = 588.0
 	_button("Equip Active", 324, by, 190, 40, func(): _loot_pick(idx, "active"), true, COL_GOLD, null, 14)
 	_button("Put in Slot B", 526, by, 190, 40, func(): _loot_pick(idx, "offhand"), true, COL_ACCENT, null, 14)

@@ -741,7 +741,7 @@ func _scan_interaction() -> void:
 			best_d = 20.0; best_prompt = "[E]  Approach the Eternal Flame"; best_id = {"type": "heart"}
 		if mirror_pos != Vector2.ZERO and absf(mirror_pos.x - ppos.x) < 84.0 and absf(mirror_pos.y - ppos.y) < 96.0 and not boss_active:
 			best_d = 24.0; best_prompt = "[E]  Gaze into the Mirror Gate"; best_id = {"type": "mirror"}
-	if best_key == "":
+	if best_id.is_empty():
 		interact_prompt = ""
 		interact_id = {}
 	else:
@@ -1023,6 +1023,18 @@ func _open_chest(idx: int) -> void:
 	fx.ring(c, 8.0, 70.0, Color("#ffd36b"), 0.35, 4.0, 0.9)
 	fx.burst(c, 14, Color("#ffd36b"), 190.0, 0.5, 120.0, 4.0, Vector2.ZERO, PI, true)
 	fx.popup(c + Vector2(0.0, -34.0), "Chest opened", Color("#ffe6a8"), 16, 0.8)
+	# 50% chance for a health potion on every chest (independent of the main drop)
+	var potion_note: String = ""
+	if _chest_potion_roll():
+		var max_flasks: int = Profile.max_flasks()
+		if int(Profile.run.get("flasks_left", 0)) < max_flasks:
+			Profile.run.flasks_left = int(Profile.run.flasks_left) + 1
+			potion_note = "Health Potion found: +1 flask charge."
+		else:
+			player.heal(player.max_hp * 0.22)
+			potion_note = "Health Potion found: flasks were full, healed %d HP." % int(round(player.max_hp * 0.22))
+		Sfx.play("heal", -2.0)
+		fx.popup(c + Vector2(0.0, -54.0), "Health Potion!", Color("#ff9aa2"), 17, 1.1)
 	# contents
 	var roll: float = _rng.randf()
 	if roll < 0.58:
@@ -1032,19 +1044,24 @@ func _open_chest(idx: int) -> void:
 		var rar: int = DB.roll_rarity(_rng, depth, luck, rarity_min)
 		var inst: Dictionary = DB.roll_weapon_instance(base, depth, luck, _rng, rar, 0)
 		ch["_loot"] = inst
-		main.open_loot_choice(inst, idx, "Chest Find")
+		main.open_loot_choice(inst, idx, "Chest Find", potion_note)
 	elif roll < 0.8:
 		var amount: int = Profile.award_souls(26.0 + 19.0 * depth, true)
 		run_local.souls = int(run_local.souls) + amount
-		main.show_toast("Found %d souls." % amount)
+		main.show_toast("Found %d souls." % amount + ("  " + potion_note if potion_note != "" else ""))
 		Sfx.play("soul", -3.0)
 		fx.popup(c + Vector2(0.0, -30.0), "+%d souls" % amount, Color("#ffd98a"), 18, 1.0)
 	else:
 		player.heal(player.max_hp * 0.22)
 		Profile.run.flasks_left = mini(int(Profile.run.flasks_left) + 1, Profile.max_flasks())
-		main.show_toast("A warm ember: healed and regained a flask charge.")
+		main.show_toast("A warm ember: healed and regained a flask charge." + ("  " + potion_note if potion_note != "" else ""))
 		Sfx.play("heal", -2.0)
+	Profile.save_profile()
 	queue_redraw()
+
+
+func _chest_potion_roll() -> bool:
+	return _rng.randf() < 0.5
 
 
 func open_loot_choice_response(idx: int, action: String) -> void:

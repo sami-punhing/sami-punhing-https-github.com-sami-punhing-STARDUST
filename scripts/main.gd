@@ -396,8 +396,8 @@ func resolve_boon(shrine_idx: int, boon_id: String) -> void:
 		level.player.refresh_stats()
 
 
-func open_loot_choice(inst: Dictionary, idx: int, title: String) -> void:
-	ui.open_loot(inst, idx, title)
+func open_loot_choice(inst: Dictionary, idx: int, title: String, note: String = "") -> void:
+	ui.open_loot(inst, idx, title, note)
 	Sfx.play("loot_rare", -3.0)
 
 
