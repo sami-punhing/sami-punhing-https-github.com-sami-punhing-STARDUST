@@ -63,6 +63,11 @@ var arenas: Array = []
 var secret_walls: Array = []
 var npcs: Array = []
 var portal_pos: Vector2 = Vector2.ZERO
+var next_door_pos: Vector2 = Vector2.ZERO
+var exit_door_pos: Vector2 = Vector2.ZERO
+var exit_door_next: String = ""
+var exit_door_open: bool = false
+var exit_door_used: bool = false
 var campfire_pos: Vector2 = Vector2.ZERO
 var heart_pos: Vector2 = Vector2.ZERO
 var mirror_pos: Vector2 = Vector2.ZERO
@@ -103,6 +108,8 @@ var _loot_events: Dictionary = {}
 var _arena_cam_zoom: float = 1.0
 var _boss_bar_alpha: float = 0.0
 var _toast_cd: float = 0.0
+var _door_cd: float = 0.0
+var _font_title: Font = null
 
 
 func configure(g: Dictionary, m) -> void:
@@ -191,9 +198,15 @@ func _ready() -> void:
 	secret_walls = gen.secret_walls.duplicate()
 	npcs = gen.get("npcs", []).duplicate()
 	portal_pos = gen.get("portal_pos", Vector2.ZERO)
+	next_door_pos = gen.get("next_door_pos", Vector2.ZERO)
+	exit_door_pos = gen.get("exit_pos", Vector2.ZERO)
+	exit_door_next = str(gen.get("exit_region", ""))
 	campfire_pos = gen.get("campfire_pos", Vector2.ZERO)
 	heart_pos = gen.get("heart_pos", Vector2.ZERO)
 	mirror_pos = gen.get("mirror_pos", Vector2.ZERO)
+	_font_title = load("res://assets/fonts/Cinzel.ttf")
+	if _font_title == null:
+		_font_title = ThemeDB.fallback_font
 	# layers
 	var bg_layer := CanvasLayer.new()
 	bg_layer.layer = -10
@@ -631,6 +644,7 @@ func _physics_process(delta: float) -> void:
 	_section_timer += delta
 	_cull_timer += delta
 	_toast_cd = maxf(_toast_cd - delta, 0.0)
+	_door_cd = maxf(_door_cd - delta, 0.0)
 	if dead or player == null:
 		return
 	# hazards: spikes / liquid tiles under the player's feet
@@ -646,6 +660,14 @@ func _physics_process(delta: float) -> void:
 	_scan_interaction()
 	if Input.is_action_just_pressed("interact") and interact_prompt != "" and not get_tree().paused:
 		_interact()
+	# walking through an open shining door also carries you onward
+	if not get_tree().paused and _door_cd <= 0.0:
+		if mode == "region" and exit_door_open and not exit_door_used and exit_door_pos != Vector2.ZERO:
+			if absf(player.global_position.x - exit_door_pos.x) < 24.0 and absf(player.global_position.y - exit_door_pos.y) < 108.0:
+				_enter_exit_door()
+		elif mode == "sanctuary" and next_door_pos != Vector2.ZERO:
+			if Profile.next_door_region() != "" and absf(player.global_position.x - next_door_pos.x) < 22.0 and absf(player.global_position.y - next_door_pos.y) < 108.0:
+				_enter_next_door()
 	# arena triggers
 	_check_arena_triggers()
 	# section streaming & events
@@ -699,6 +721,12 @@ func _scan_interaction() -> void:
 	if mode == "sanctuary":
 		if portal_pos != Vector2.ZERO and absf(portal_pos.x - ppos.x) < 74.0 and absf(portal_pos.y - ppos.y) < 80.0:
 			best_key = "portal"; best_prompt = "[E]  Journey to Elarion"; best_id = {"type": "portal"}
+		if next_door_pos != Vector2.ZERO and absf(next_door_pos.x - ppos.x) < 86.0 and absf(next_door_pos.y - ppos.y) < 84.0:
+			var next_rid: String = Profile.next_door_region()
+			if next_rid != "":
+				best_d = 30.0
+				best_prompt = "[E]  Enter " + str(DB.region_theme(next_rid).name)
+				best_id = {"type": "next_door"}
 		for i in range(npcs.size()):
 			var n: Dictionary = npcs[i]
 			var d: float = absf(float(n.pos.x) - ppos.x)
@@ -737,6 +765,10 @@ func _scan_interaction() -> void:
 				continue
 			if absf(ev.pos.x - ppos.x) < 74.0 and absf(ev.pos.y - ppos.y) < 88.0:
 				best_d = 40.0; best_prompt = "[E]  " + _event_prompt(ev); best_id = {"type": "event", "index": i}
+		if exit_door_open and not exit_door_used and exit_door_pos != Vector2.ZERO and absf(exit_door_pos.x - ppos.x) < 82.0 and absf(exit_door_pos.y - ppos.y) < 96.0:
+			best_d = 10.0
+			best_prompt = "[E]  Enter " + str(DB.region_theme(exit_door_next).name)
+			best_id = {"type": "exit_door"}
 		if heart_pos != Vector2.ZERO and absf(heart_pos.x - ppos.x) < 84.0 and absf(heart_pos.y - ppos.y) < 96.0 and not boss_active:
 			best_d = 20.0; best_prompt = "[E]  Approach the Eternal Flame"; best_id = {"type": "heart"}
 		if mirror_pos != Vector2.ZERO and absf(mirror_pos.x - ppos.x) < 84.0 and absf(mirror_pos.y - ppos.y) < 96.0 and not boss_active:
@@ -779,6 +811,10 @@ func _interact() -> void:
 	match t:
 		"portal":
 			main.open_region_select()
+		"next_door":
+			_enter_next_door()
+		"exit_door":
+			_enter_exit_door()
 		"npc":
 			if idx >= 0 and idx < npcs.size():
 				main.npc_talk(str(npcs[idx].id), false)
@@ -1498,6 +1534,9 @@ func on_boss_killed(b, info: Dictionary) -> void:
 	}
 	if main != null:
 		main.on_boss_defeated(self, b, reward)
+	if mode == "region" and exit_door_pos != Vector2.ZERO:
+		exit_door_open = true
+		queue_redraw()
 	# soft audio return to exploration after the death sting
 	await get_tree().create_timer(2.6, true, false, true).timeout
 	if is_instance_valid(self) and mode == "cinderheart" and not dead:
@@ -1507,8 +1546,21 @@ func on_boss_killed(b, info: Dictionary) -> void:
 
 func on_boss_reward_continue(boss_id: String) -> void:
 	if mode == "region":
+		# the shining door at the end of the arena is now open — walk through it to reach the Sanctuary
+		if exit_door_pos == Vector2.ZERO or exit_door_next == "":
+			if main != null:
+				main.finish_run_to_sanctuary("victory")
+			return
+		exit_door_open = true
+		exit_door_used = false
+		_door_cd = 0.0
+		Profile.run["next_region"] = exit_door_next
+		Profile.save_profile()
+		Sfx.play("gate", -3.0)
 		if main != null:
-			main.finish_run_to_sanctuary("victory")
+			var nname: String = str(DB.region_theme(exit_door_next).name)
+			main.show_toast("A shining door has opened at the end of the arena, lit in the colours of %s. Step through it to return to the Sanctuary." % nname, 4.4)
+		queue_redraw()
 		return
 	if mode == "cinderheart":
 		if boss_id == "shattered_soul":
@@ -1517,6 +1569,32 @@ func on_boss_reward_continue(boss_id: String) -> void:
 		else:
 			fx.popup(player.global_position + Vector2(0.0, -80.0), "The way forward opens.", Color("#ffe6a8"), 18, 1.3)
 		queue_redraw()
+
+
+func _enter_exit_door() -> void:
+	if mode != "region" or not exit_door_open or exit_door_used:
+		return
+	exit_door_used = true
+	_door_cd = 0.8
+	interact_prompt = ""
+	interact_id = {}
+	Sfx.play("gate", -2.0)
+	if main != null:
+		main.on_exit_door_entered(exit_door_next)
+
+
+func _enter_next_door() -> void:
+	if mode != "sanctuary":
+		return
+	var rid: String = Profile.next_door_region()
+	if rid == "":
+		return
+	_door_cd = 0.8
+	interact_prompt = ""
+	interact_id = {}
+	Sfx.play("gate", -2.0)
+	if main != null:
+		main.on_next_door_entered(rid)
 
 
 func _interact_mirror() -> void:
@@ -1751,6 +1829,9 @@ func _draw() -> void:
 		_draw_sanctuary()
 	# interactables
 	_draw_interactables(view)
+	# end-of-level shining door (region mode)
+	if mode == "region" and exit_door_pos != Vector2.ZERO:
+		_draw_shining_door(exit_door_pos, exit_door_next, exit_door_open)
 	# gates
 	if boss_active:
 		_draw_gate(_gate_x_l, float(boss_arena.get("floor_y", 0.0)))
@@ -1984,7 +2065,104 @@ func _draw_gate(x: float, floor_y: float) -> void:
 	draw_rect(Rect2(x - 15.0, top - 8.0, 30.0, 8.0), Color(col.r * 0.6, col.g * 0.6, col.b * 0.6, 0.9))
 
 
+func _draw_shining_door(pos: Vector2, next_id: String, lit: bool) -> void:
+	# an ornate doorway themed after the next region: lit = open and shining, dark = still sealed
+	var th: Dictionary = DB.region_theme(next_id)
+	var col: Color = th.get("color", Color("#9aa6cf"))
+	var acc: Color = th.get("accent", Color("#ffd36b"))
+	var t: float = _vis_t
+	var pulse: float = 0.5 + 0.5 * sin(t * 2.2)
+	var cx: float = pos.x
+	var fy: float = pos.y
+	var hw: float = 32.0
+	var dh: float = 104.0
+	var top: float = fy - dh
+	var arch_c: Vector2 = Vector2(cx, top + hw)
+	# radiant aura
+	if lit:
+		draw_circle(Vector2(cx, fy - dh * 0.52), 150.0 + 12.0 * pulse, Color(col.r, col.g, col.b, 0.055))
+		draw_circle(Vector2(cx, fy - dh * 0.52), 96.0 + 8.0 * pulse, Color(acc.r, acc.g, acc.b, 0.075))
+		# fan of light rays rising from the doorway
+		for i in range(5):
+			var ang: float = -PI * 0.5 + (i - 2) * 0.30 + 0.05 * sin(t * 0.9 + i * 1.3)
+			var ln: float = 150.0 + 20.0 * sin(t * 1.6 + i * 1.7)
+			var dirv: Vector2 = Vector2(cos(ang), sin(ang))
+			var side: Vector2 = Vector2(-dirv.y, dirv.x) * 15.0
+			var base_p: Vector2 = Vector2(cx, top + dh * 0.35)
+			draw_colored_polygon([base_p, base_p + dirv * ln + side, base_p + dirv * ln - side], Color(acc.r, acc.g, acc.b, 0.045 + 0.035 * pulse))
+		# pool of light on the floor
+		draw_set_transform(Vector2(cx, fy), 0.0, Vector2(1.0, 0.32))
+		draw_circle(Vector2.ZERO, 70.0 + 7.0 * pulse, Color(acc.r, acc.g, acc.b, 0.20))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# stone steps
+	draw_rect(Rect2(cx - hw - 14.0, fy - 3.0, (hw + 14.0) * 2.0, 7.0), Color(0.15, 0.13, 0.19, 0.95))
+	draw_rect(Rect2(cx - hw - 8.0, fy - 9.0, (hw + 8.0) * 2.0, 6.0), Color(0.22, 0.19, 0.27, 0.96))
+	# doorway opening
+	var leaf_col: Color = Color(col.r * 0.4, col.g * 0.4, col.b * 0.5, 0.96) if lit else Color(0.07, 0.06, 0.1, 1.0)
+	draw_rect(Rect2(cx - hw + 6.0, arch_c.y, (hw - 6.0) * 2.0, dh - hw - 9.0), leaf_col)
+	draw_circle(arch_c, hw - 6.0, leaf_col)
+	if lit:
+		# shimmering veils within the doorway
+		for i in range(5):
+			var wy: float = arch_c.y + 8.0 + fposmod(t * 42.0 + i * 25.0, dh - hw - 18.0)
+			draw_rect(Rect2(cx - hw + 9.0, wy, (hw - 9.0) * 2.0, 6.0), Color(acc.r, acc.g, acc.b, 0.26 + 0.10 * sin(t * 2.4 + i)))
+		# bright heart of the door
+		draw_circle(Vector2(cx, arch_c.y + 12.0), 17.0 + 3.0 * pulse, Color(1.0, 0.96, 0.86, 0.30 + 0.18 * pulse))
+		draw_circle(Vector2(cx, arch_c.y + 12.0), 8.0 + 1.5 * pulse, Color(1.0, 0.98, 0.9, 0.75))
+		# motes drifting up out of the door
+		for i in range(8):
+			var ph: float = fposmod(t * 0.42 + i * 0.125, 1.0)
+			var mx: float = cx + sin(t * 1.6 + i * 2.1) * (hw - 8.0)
+			var my: float = fy - 8.0 - ph * (dh + 38.0)
+			draw_circle(Vector2(mx, my), 2.3 - 1.4 * ph, Color(acc.r, acc.g, acc.b, 0.9 * (1.0 - ph)))
+		# rune wheel above the arch
+		draw_arc(Vector2(cx, top - 16.0), 13.0 + 1.5 * pulse, t * 0.7, t * 0.7 + PI * 1.5, 20, Color(acc.r, acc.g, acc.b, 0.9), 2.0)
+		draw_arc(Vector2(cx, top - 16.0), 8.0, -t * 0.9, -t * 0.9 + PI * 1.2, 16, Color(col.r, col.g, col.b, 0.85), 2.0)
+	else:
+		# sealed rune, dim
+		draw_arc(Vector2(cx, arch_c.y + 14.0), 13.0, 0.0, TAU, 18, Color(col.r, col.g, col.b, 0.45), 2.0)
+		draw_rect(Rect2(cx - 12.0, arch_c.y + 40.0, 24.0, 4.0), Color(col.r, col.g, col.b, 0.35))
+	# pillars
+	var stone: Color = Color(0.12, 0.11, 0.16, 0.97)
+	var trim: Color = col.lerp(Color(0.88, 0.85, 0.78), 0.35)
+	draw_rect(Rect2(cx - hw - 5.0, arch_c.y - 2.0, 11.0, dh - hw + 2.0), stone)
+	draw_rect(Rect2(cx + hw - 6.0, arch_c.y - 2.0, 11.0, dh - hw + 2.0), stone)
+	draw_rect(Rect2(cx - hw - 5.0, arch_c.y - 2.0, 3.0, dh - hw + 2.0), Color(trim.r, trim.g, trim.b, 0.75 if lit else 0.35))
+	draw_rect(Rect2(cx + hw - 6.0, arch_c.y - 2.0, 3.0, dh - hw + 2.0), Color(trim.r, trim.g, trim.b, 0.75 if lit else 0.35))
+	# arch ring and keystone
+	draw_arc(arch_c, hw + 5.0, PI, TAU, 24, stone, 11.0)
+	draw_arc(arch_c, hw - 1.0, PI, TAU, 24, Color(trim.r, trim.g, trim.b, 0.85 if lit else 0.35), 3.0)
+	draw_circle(Vector2(cx, top - 3.0), 6.0 + (1.5 * pulse if lit else 0.0), acc if lit else Color(col.r * 0.55, col.g * 0.55, col.b * 0.55, 0.9))
+	if lit:
+		draw_circle(Vector2(cx, top - 3.0), 2.4, Color(1.0, 0.98, 0.92, 0.95))
+	# lanterns on the pillars
+	for s in [-1.0, 1.0]:
+		var lx: float = cx + s * (hw + 0.5)
+		draw_circle(Vector2(lx, arch_c.y + 6.0), 5.0, Color(acc.r, acc.g, acc.b, 0.9 if lit else 0.3))
+		if lit:
+			draw_circle(Vector2(lx, arch_c.y + 6.0), 12.0 + 3.0 * pulse, Color(acc.r, acc.g, acc.b, 0.13))
+	# name plate above the door (kept inside the world bounds so it never clips at the right edge)
+	if _font_title != null:
+		var nm: String = "TO " + str(th.get("name", "Elarion")).to_upper()
+		var map_right: float = float(width) * TILE - 12.0
+		var name_w: float = _font_title.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		var lx: float = clampf(cx - name_w * 0.5, 8.0, maxf(8.0, map_right - name_w))
+		if lit:
+			var sw: float = _font_title.get_string_size("SHINING DOOR", HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			var sx: float = clampf(cx - sw * 0.5, 8.0, maxf(8.0, map_right - sw))
+			draw_string(_font_title, Vector2(sx, top - 40.0), "SHINING DOOR", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(acc.r, acc.g, acc.b, 0.85 + 0.15 * pulse))
+		var lc: Color = Color(0.97, 0.92, 0.78, 0.97) if lit else Color(0.62, 0.6, 0.57, 0.7)
+		draw_string(_font_title, Vector2(lx, top - 21.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, lc)
+		if lit:
+			draw_rect(Rect2(lx, top - 15.0, name_w, 1.5), Color(acc.r, acc.g, acc.b, 0.55))
+
+
 func _draw_sanctuary() -> void:
+	# the shining door on the right, leading to the next region
+	if next_door_pos != Vector2.ZERO:
+		var next_rid: String = Profile.next_door_region()
+		if next_rid != "":
+			_draw_shining_door(next_door_pos, next_rid, true)
 	# portal arch
 	if portal_pos != Vector2.ZERO:
 		var pulse: float = 0.6 + 0.25 * sin(_vis_t * 2.0)

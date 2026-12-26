@@ -188,6 +188,12 @@ static func generate(region_id: String, seed_val: int, mode: String = "region") 
 				var ep: Vector2i = marker_acc["E"][0]
 				harena["interact_x"] = float(ox + ep.x) * TILE + 16.0
 		ox += tw
+	# end-of-level shining door (region mode): placed at the far right of the guardian arena,
+	# themed after the region that follows this one
+	if not cinder and out.boss_arenas.size() > 0:
+		var ea: Dictionary = out.boss_arenas[0]
+		out["exit_pos"] = ea.get("exit_pos", Vector2.ZERO)
+		out["exit_region"] = DB.next_region_id(region_id)
 	# ladders from grid
 	for x in range(width_tiles):
 		var y := 0
@@ -242,6 +248,7 @@ static func _arena_desc(out: Dictionary, si: int, ox: int, oy: int, tw: int, th:
 		"arena": Rect2(float(ox + 5) * TILE, float(oy + 2) * TILE, float(tw - 10) * TILE, floor_world_y - float(oy + 2) * TILE),
 		"gate_l": float(ox + 4) * TILE + 16.0,
 		"gate_r": float(ox + tw - 4) * TILE - 16.0,
+		"exit_pos": Vector2(float(ox + tw - 2) * TILE + 16.0, floor_world_y),
 		"floor_y": floor_world_y, "defeated": false, "started": false,
 		"label": "Boss",
 	}
@@ -641,11 +648,12 @@ static func _build_sanctuary() -> Dictionary:
 			{"id": "flame_child", "name": "The Flame Child", "role": "flame_child", "pos": Vector2(41.5 * TILE, floor_y)},
 		],
 		"portal_pos": Vector2(3.5 * TILE, floor_y),
+		"next_door_pos": Vector2(44.0 * TILE, floor_y),
 		"campfire_pos": Vector2(24.0 * TILE, floor_y),
 	}
 	for tx in [2, 6, 12, 18, 24, 31, 35, 42]:
 		out.props.append({"kind": 8, "pos": Vector2((tx + 0.5) * TILE, floor_y - 100.0), "section": 0, "decor": true})
-	for tx in [13, 30, 44]:
+	for tx in [13, 30]:
 		out.props.append({"kind": 10, "pos": Vector2((tx + 0.5) * TILE, floor_y), "section": 0, "decor": true})
 	out.props.append({"kind": 9, "pos": Vector2(12.5 * TILE, floor_y), "section": 0, "decor": true})
 	out.props.append({"kind": 9, "pos": Vector2(31.5 * TILE, floor_y), "section": 0, "decor": true})

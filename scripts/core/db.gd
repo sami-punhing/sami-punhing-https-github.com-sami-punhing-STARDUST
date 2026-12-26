@@ -686,6 +686,26 @@ func region(id: String) -> Dictionary:
 	return REGION_BY_ID.get(id, REGIONS[0])
 
 
+func next_region_id(region_id: String) -> String:
+	# the region that follows the given region on the pilgrim road (cinderheart after the citadel)
+	for i in range(REGIONS.size()):
+		if str(REGIONS[i].id) == region_id:
+			if i + 1 < REGIONS.size():
+				return str(REGIONS[i + 1].id)
+			return "cinderheart"
+	return ""
+
+
+func region_theme(id: String) -> Dictionary:
+	# presentation data for the shining door themed after the next region
+	if id == "cinderheart":
+		return {"id": "cinderheart", "name": "The Cinderheart", "subtitle": "The Heart of the Flame",
+			"color": Color("#ff8b3a"), "accent": Color("#ffd36b")}
+	if REGION_BY_ID.has(id):
+		return REGION_BY_ID[id]
+	return {"id": id, "name": "Elarion", "subtitle": "", "color": Color("#9aa6cf"), "accent": Color("#ffd36b")}
+
+
 # ---------------------------------------------------------------------------
 # LORE
 # ---------------------------------------------------------------------------

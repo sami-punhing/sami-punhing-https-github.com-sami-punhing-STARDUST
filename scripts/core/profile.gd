@@ -70,7 +70,7 @@ func _default_upgrades() -> Dictionary:
 
 func _default_run() -> Dictionary:
 	return {"weapons": [], "active": 0, "boons": [], "flasks_left": 3, "extra_flasks": 0, "companion": false,
-		"seed": 0, "region": "fallen", "in_region": false, "golden_gift": false}
+		"seed": 0, "region": "fallen", "in_region": false, "golden_gift": false, "next_region": ""}
 
 
 func _apply_profile_meta() -> void:
@@ -156,6 +156,18 @@ func leave_region(keep_loadout: bool = true) -> void:
 	refresh_shop()
 	save_profile()
 	run_changed.emit()
+
+
+func next_door_region() -> String:
+	# the region the shining door in the Sanctuary leads to (set by the guardian door)
+	var rid: String = str(run.get("next_region", ""))
+	if rid == "":
+		return ""
+	if rid == "cinderheart":
+		return "cinderheart" if cinderheart_unlocked else ""
+	if rid in unlocked_regions:
+		return rid
+	return ""
 
 
 func on_death() -> void:

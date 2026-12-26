@@ -140,6 +140,8 @@ func enter_region(region_id: String, seed_val: int, resume: bool = false) -> voi
 		Profile.run["region"] = region_id
 		Profile.run["in_region"] = true
 		Profile.run["seed"] = seed_val
+	# entering a region consumes the pending shining door destination
+	Profile.run["next_region"] = ""
 	Profile.save_profile()
 	level.spawn_quest_items()
 	if resume:
@@ -488,7 +490,11 @@ func on_reward_continue(boss_id: String) -> void:
 	ui.force_clear()
 	set_ui_pause(false)
 	if state == "region" and level != null and level.mode == "region":
-		finish_run_to_sanctuary("victory")
+		# stay in the arena: the shining door at its far end now leads back to the Sanctuary,
+		# and from there the matching door on the right leads on to the next region
+		level.on_boss_reward_continue(boss_id)
+		state = "region"
+		Profile.save_profile()
 		return
 	if level != null and level.mode == "cinderheart":
 		level.on_boss_reward_continue(boss_id)
@@ -508,6 +514,35 @@ func finish_run_to_sanctuary(reason: String = "victory") -> void:
 	enter_sanctuary(false)
 	if reason == "victory":
 		show_toast("Guardian slain in %s. You return to the Sanctuary in triumph." % rname, 4.0)
+
+
+func on_exit_door_entered(next_id: String) -> void:
+	# stepped through the shining door at the end of a region's guardian arena
+	if state != "region" or level == null:
+		return
+	ui.force_clear()
+	set_ui_pause(false)
+	if next_id != "":
+		Profile.run["next_region"] = next_id
+	Profile.leave_region(true)
+	Profile.save_profile()
+	enter_sanctuary(false)
+	var nname: String = str(DB.region_theme(str(Profile.run.get("next_region", ""))).get("name", "the next region"))
+	show_toast("The shining door carries you to the Sanctuary. Upgrade your weapons at Orla's forge, then take the shining door on the right to %s." % nname, 5.0)
+
+
+func on_next_door_entered(next_id: String) -> void:
+	# stepped through the shining door on the right of the Sanctuary
+	if state != "sanctuary" or next_id == "":
+		return
+	if next_id == "cinderheart":
+		if not Profile.cinderheart_unlocked:
+			return
+	elif not next_id in Profile.unlocked_regions:
+		return
+	ui.force_clear()
+	set_ui_pause(false)
+	travel_to_region(next_id)
 
 
 func on_player_died(lvl) -> void:

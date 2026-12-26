@@ -10,7 +10,7 @@ Command:
 godot --headless --path . -- --smoke
 ```
 
-**Latest result: `=== RESULT: 1110 passed, 0 failed ===`, exit code 0, zero script errors.** (Passed-check count can vary by a few between runs because loot rolls, shop offers and modifier rolls are random.)
+**Latest result: `=== RESULT: 1159 passed, 0 failed ===`, exit code 0, zero script errors.** (Passed-check count can vary by a few between runs because loot rolls, shop offers and modifier rolls are random.)
 
 The suite boots the real game (autoloads, main scene, real levels, real UI) and drives systems directly and through simulated input:
 
@@ -20,7 +20,7 @@ The suite boots the real game (autoloads, main scene, real levels, real UI) and 
 | [2] Procedural generation | Generation + reachability validation for all 5 main regions across 8 seeds each and for the Cinderheart; all have reachable objective/boss arena; layout hash/signature differs across seeds and repeats for the same seed; extra-room variety and section shuffle honored; Cinderheart validation active. |
 | [3] Sanctuary, UI screens | Profile creation/changes, UI builds every screen (title, confirm_new, credits, intro, settings, region_select, map, quests, inventory, pause, lore, boon, loot, event, reward, death, ending_choice, ending, all six NPC panels and tabs), buttons/toggles act on real state, upgrades/shop/quest/lore/banner actions, shop refresh/purchase, armor equip/mix, boons, companion toggle. |
 | [4] Regions runtime | Enters all 6 regions (Fallen, Hollow Mines, Cursed Forest, Sunken Cathedral, Ashen Citadel, Cinderheart) with real mounting. Per region: mode/tiles/enemy counts/player spawn/map data; simulated movement (right), jump, light combo, heavy, dash; enemy damage/kill and kill counters; secret wall break with heavy attack; projectile spawn/despawn; combat & loot modals; all 25 weapons light/heavy/special probes; chest loot choice, boon pick, events; checkpoints & fast travel; quest banner pickup; all 39 enemy types spawned and probed; **death loop** (`Player._die` → death screen → `Profile.deaths` incremented → return to Sanctuary with player alive). |
-| [5] Boss fights | All 8 bosses fought in sequence: arena activation, intro, phase transitions at thresholds, kill, death handling, reward generation; reward screen opened via real flow, continue returns to Sanctuary for region bosses / stays in Cinderheart for keepers; first-clear unlocks (double jump, ultimate, extra dash, regions unlocked, Cinderheart unlocked after Eternal Warden, Shattered Soul after Mirror Gate); reward pools vary between kills. |
+| [5] Boss fights | All 8 bosses fought in sequence: arena activation, intro, phase transitions at thresholds, kill, death handling, reward generation; reward screen opened via real flow; for region bosses the shining door opens at the end of the arena, leads to the Sanctuary, and the matching door on the right leads directly into the next region; Cinderheart keepers stay in the level; first-clear unlocks (double jump, ultimate, extra dash, regions unlocked, Cinderheart unlocked after Eternal Warden, Shattered Soul after Mirror Gate); reward pools vary between kills. |
 | [6] Endings, save/load | All 4 endings resolved with real conditions and skin unlocks (restore → Ancient Guardian, destroy → Shadow, guardian → Flameforged, truth → Voidborn); truth gating by major lore + Shattered Soul; profile save/load round-trip via `to_dict`/`from_dict` and export/import save string; settings persistence; region unlocks and meta progress preserved. |
 | [7] UI modals runtime | Real button callbacks for inventory armor cycling, weapon upgrade/temper, shop purchase, lore open/close, merchant modal, event accept/decline, ending choice resolution, death acknowledge, NPC tab switching, pause close, etc., verifying screen transitions and pause state restore. |
 
@@ -31,12 +31,12 @@ Exit-time notes: the headless test quits while UI resources are cached, producin
 Command:
 
 ```bash
-DISPLAY=:0 godot --path . -- --tour     # writes 38 PNGs to /tmp/ashshots/
+DISPLAY=:0 godot --path . -- --tour     # writes 39 PNGs to /tmp/ashshots/
 ```
 
-**Latest result: exit code 0, zero script errors, 38 screenshots captured** covering: title, settings, credits, intro, Sanctuary walk, inventory, world map, region map, quest log, Orla (forge/temper), Archivist bestiary, Vesper shop, Morgrave upgrades, Carrow, Flame Child, region select, Fallen Kingdom combat (light/heavy/special), loot modal, boon modal, boss intro/fight/reward, return to Sanctuary, Hollow Mines, Cursed Forest, Sunken Cathedral, Ashen Citadel, Cinderheart, heart chamber, ending choice, death screen, truth ending, pause.
+**Latest result: exit code 0, zero script errors, 39 screenshots captured** covering: title, settings, credits, intro, Sanctuary walk, inventory, world map, region map, quest log, Orla (forge/temper), Archivist bestiary, Vesper shop, Morgrave upgrades, Carrow, Flame Child, region select, Fallen Kingdom combat (light/heavy/special), loot modal, boon modal, boss intro/fight/reward, the shining door in the arena, the matching shining door in the Sanctuary, Hollow Mines, Cursed Forest, Sunken Cathedral, Ashen Citadel, Cinderheart, heart chamber, ending choice, death screen, truth ending, pause.
 
-Selected screenshots are stored in `docs/screenshots/` (32 optimized JPGs). All were inspected for layout issues; the following bugs were found during the tour and fixed before this report:
+Selected screenshots are stored in `docs/screenshots/` (34 optimized JPGs). All were inspected for layout issues; the following bugs were found during the tour and fixed before this report:
 
 - Wrapped labels not wrapping when `position` was set before `size` (intro, ending, credits, ending-choice excerpts, NPC dialogue).
 - HUD center-aligned text offset off-screen (boss name/title, phase banner, section title).

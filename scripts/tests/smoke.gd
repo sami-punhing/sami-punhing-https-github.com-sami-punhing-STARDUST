@@ -92,6 +92,11 @@ func run(m) -> int:
 	check(bool(gs.accessible), "sanctuary accessible")
 	check(gs.get("npcs", []).size() == 6, "sanctuary 6 NPCs")
 	check(gs.portal_pos != Vector2.ZERO, "sanctuary portal")
+	check(gs.get("next_door_pos", Vector2.ZERO) != Vector2.ZERO, "sanctuary shining door")
+	check(DB.next_region_id("fallen") == "hollow_mines" and DB.next_region_id("hollow_mines") == "cursed_forest", "next region chain 1")
+	check(DB.next_region_id("cursed_forest") == "sunken_cathedral" and DB.next_region_id("sunken_cathedral") == "ashen_citadel", "next region chain 2")
+	check(DB.next_region_id("ashen_citadel") == "cinderheart" and DB.next_region_id("cinderheart") == "", "next region chain 3")
+	check(str(DB.region_theme("hollow_mines").name) == "The Hollow Mines" and str(DB.region_theme("cinderheart").name) == "The Cinderheart", "region door themes")
 	# lore coverage: each major lore appears as tablet in at least one seed across its region
 	for r2 in DB.REGIONS:
 		var target_lore: String = DB.major_lore_for_region(str(r2.id))
@@ -620,6 +625,31 @@ func _boss_test(bid: String) -> void:
 		main.ui._reward_continue()
 		await frames(4)
 		check(not get_tree().paused, "reward continue unpauses (%s)" % bid)
+		var breg: String = str(DB.boss(bid).region)
+		if breg != "cinderheart":
+			var want_next: String = DB.next_region_id(breg)
+			check(main.state == "region" and main.level != null and main.level.exit_door_open, "guardian door opens after reward (%s)" % bid)
+			check(str(Profile.run.get("next_region", "")) == want_next, "pending next region %s after %s" % [want_next, bid])
+			if main.level != null and main.level.exit_door_pos != Vector2.ZERO:
+				main.level.player.global_position = main.level.exit_door_pos + Vector2(-50.0, -4.0)
+				main.level.player.velocity = Vector2.ZERO
+				await frames(2)
+				check(main.level.interact_prompt.contains("Enter"), "guardian door prompt (%s): %s" % [bid, main.level.interact_prompt])
+				main.level.player.global_position = main.level.exit_door_pos + Vector2(-4.0, -4.0)
+				main.level.player.velocity = Vector2.ZERO
+				await frames(6)
+				check(main.state == "sanctuary" and main.level != null and main.level.mode == "sanctuary", "shining door leads to Sanctuary (%s)" % bid)
+			if main.level != null and main.level.mode == "sanctuary" and main.level.next_door_pos != Vector2.ZERO:
+				check(Profile.next_door_region() == want_next, "sanctuary door points to %s" % want_next)
+				await frames(3)
+				main.level.player.global_position = main.level.next_door_pos + Vector2(-50.0, -4.0)
+				main.level.player.velocity = Vector2.ZERO
+				await frames(2)
+				check(main.level.interact_prompt.contains("Enter"), "sanctuary door prompt (%s): %s" % [bid, main.level.interact_prompt])
+				main.level.player.global_position = main.level.next_door_pos + Vector2(-4.0, -4.0)
+				main.level.player.velocity = Vector2.ZERO
+				await frames(8)
+				check(main.state == "region" and str(Profile.run.get("region", "")) == want_next, "sanctuary shining door leads to %s" % want_next)
 	await frames(2)
 
 

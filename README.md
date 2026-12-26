@@ -79,6 +79,7 @@ Key bindings live in `scripts/core/cfg.gd` (`Cfg.ACTIONS`) and are easy to edit.
 - **8 bosses**: The Iron Regent, The Buried Titan, The Hollow Stag, The Silent Saint, The Eternal Warden, The Flame Devourer, The Forgotten King, and the hidden **Shattered Soul** (found behind the Mirror Gate once all 5 major lore pages are found). Each boss has a unique arena, intro card, 2+ phases, several telegraphed attack patterns, music, death sequence and randomised reward pool (legendary weapon, weapon skin, rare armor, permanent essences, blueprint, currency, movement/ability unlocks, boss souls, etc.).
 - **4 endings** chosen at the Eternal Flame: *Restore the Flame*, *Ashen Dawn* (destroy it), *The New Guardian*, and the secret **Unbound Truth** ending (requires all major lore and defeating the Shattered Soul). Each ending unlocks a weapon skin and is recorded permanently.
 - **Death loop**: dying returns you to the Sanctuary, resets the run (weapons/boons/flasks) while keeping all permanent progress (souls, essences, upgrades, unlocked weapons/skins/armor, lore, quests, bosses, endings). The next run gets a new seed and layout.
+- **Shining door loop**: when a region's guardian falls, a **shining door** opens at the far right of its arena. It is themed in the colours and name of the *next* region. Walking through it returns you to the Sanctuary with your weapons and boons intact. Rest, upgrade your weapons at Orla's forge, then walk to the far **right** of the Sanctuary and step through the same shining door to enter the next region directly (Fallen Kingdom → Hollow Mines → Cursed Forest → Sunken Cathedral → Ashen Citadel → Cinderheart). The left waygate still opens region select for replaying any unlocked region.
 
 ### Combat & movement
 - Responsive Dead Cells–style movement: acceleration curves, coyote time, jump buffering, variable jump height, double jump (unlockable), wall slide / wall jump / wall climb, dash + air dash (extra charge upgrade), dash-cancel into attacks, ladders, ledge grabbing, one-way platforms, breakable platforms, moving platforms, environmental hazards, landing recovery and dust.
@@ -124,8 +125,9 @@ Key bindings live in `scripts/core/cfg.gd` (`Cfg.ACTIONS`) and are easy to edit.
 | ![The Cinderheart](docs/screenshots/33_cinderheart.jpg) | ![Heart chamber](docs/screenshots/34_heart_chamber.jpg) |
 | ![Orla the Blacksmith](docs/screenshots/10_orla_forge.jpg) | ![Ending choice](docs/screenshots/35_ending_choice.jpg) |
 | ![World map](docs/screenshots/08_map_world.jpg) | ![The Truth ending](docs/screenshots/37_ending_truth.jpg) |
+| ![Shining door at the end of the arena](docs/screenshots/28_shining_door_arena.jpg) | ![Shining door in the Sanctuary](docs/screenshots/28b_sanctuary_shining_door.jpg) |
 
-More in `docs/screenshots/` (32 captures from the tour).
+More in `docs/screenshots/` (34 captures from the tour).
 
 ---
 

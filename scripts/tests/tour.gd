@@ -215,8 +215,27 @@ func run(m) -> int:
 		if main.ui.screen == "reward":
 			await snap("27_boss_reward")
 			main.ui._reward_continue()
-			await wait(28)
-			await snap("28_sanctuary_after_boss")
+			await wait(12)
+			# the shining door to the next region opens at the end of the guardian arena
+			if lv.exit_door_pos != Vector2.ZERO:
+				pl.global_position = Vector2(lv.exit_door_pos.x - 150.0, lv.exit_door_pos.y - 4.0)
+				pl.velocity = Vector2.ZERO
+				lv.camera.position = pl.global_position + Vector2(0, -74)
+				lv.camera.reset_smoothing()
+				await wait(14)
+				await snap("28_shining_door_arena")
+				# step through it to reach the Sanctuary
+				pl.global_position = lv.exit_door_pos + Vector2(-4.0, -4.0)
+				await wait(14)
+			var slv = main.level
+			if slv != null and slv.mode == "sanctuary" and slv.next_door_pos != Vector2.ZERO:
+				# the matching door on the right of the Sanctuary leads to the next region
+				slv.player.global_position = Vector2(slv.next_door_pos.x - 150.0, slv.next_door_pos.y - 4.0)
+				slv.player.velocity = Vector2.ZERO
+				slv.camera.position = slv.player.global_position + Vector2(0, -74)
+				slv.camera.reset_smoothing()
+				await wait(14)
+				await snap("28b_sanctuary_shining_door")
 		else:
 			print("WARN: reward screen not open after boss kill (state ", b.state if is_instance_valid(b) else "freed", " paused ", get_tree().paused, ")")
 	# 4. hollow mines

@@ -930,7 +930,7 @@ func _orla_cycle_skin(base: String) -> void:
 
 
 func _npc_orla_temper() -> void:
-	_label("Raise the rarity of a weapon in your hands. Higher rarity multiplies damage and adds random modifiers. Costs souls; persists until you die or leave the region.", 438, 144, 772, 12, Color(0.72, 0.68, 0.63), false, true, 34.0)
+	_label("Raise the rarity of a weapon in your hands. Higher rarity multiplies damage and adds random modifiers. Costs souls; the tempered weapon stays with you through the next regions until you fall.", 438, 144, 772, 12, Color(0.72, 0.68, 0.63), false, true, 34.0)
 	var vb: VBoxContainer = _scroll(430, 186, 790, 454)
 	var weapons: Array = Profile.run.get("weapons", [])
 	if weapons.is_empty():
@@ -1510,11 +1510,11 @@ func _build_map() -> void:
 				_button("Fast travel", 1088, cps_y + 6, 130, 30, func(): _fast_travel(ci), can_ft, COL_GOLD, null, 12)
 			cps_y += 48.0
 		_label("Objective", 892, cps_y + 12, 300, 15, Color("#ffe6c0"), true)
-		var obj: String = "Defeat the guardian of this region and return through the rift."
+		var obj: String = "Defeat the guardian of this region, then step through the shining door at the end of its arena to return to the Sanctuary."
 		if bool(md.get("cinder", false)):
 			obj = "Defeat the Flame Devourer and the Forgotten King, then approach the Eternal Flame. The Mirror Gate opens only for one who carries all five truth fragments."
 		elif not md.get("boss", {}).is_empty():
-			obj = "Defeat %s and return to the Sanctuary." % str(md.boss.name)
+			obj = "Defeat %s, then step through the shining door at the end of the arena. In the Sanctuary, upgrade your weapons at Orla, then take the shining door on the right to the next region." % str(md.boss.name)
 		_label(obj, 892, cps_y + 38, 326, 13, Color(0.82, 0.79, 0.74), false, true, 80.0)
 		_label("Explore: %d / %d sections" % [ex, md.get("sections", []).size()], 892, cps_y + 130, 326, 13, Color(0.75, 0.72, 0.67), false)
 	_button("Close  [M]", 950, 640, 210, 34, func(): _close_modal("map"), true, COL_ACCENT, null, 14)
