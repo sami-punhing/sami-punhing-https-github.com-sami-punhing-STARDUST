@@ -19,6 +19,14 @@ func frames(n: int) -> void:
 		await get_tree().physics_frame
 
 
+func press_interact() -> void:
+	# simulate a tap of the E interact key
+	Input.action_press("interact")
+	await get_tree().physics_frame
+	Input.action_release("interact")
+	await frames(2)
+
+
 func run(m) -> int:
 	main = m
 	print("=== ASHENBOUND SMOKE TEST ===")
@@ -66,6 +74,10 @@ func run(m) -> int:
 			check(g.boss_arenas.size() == 1 and str(g.boss_arenas[0].boss_id) == str(r.boss), "gen %s has boss arena" % str(r.id))
 			check(g.start_pos != Vector2.ZERO, "gen %s start" % str(r.id))
 			check(g.sections.size() >= 5, "gen %s has >=5 sections (%d)" % [str(r.id), g.sections.size()])
+			var pre_boss: Dictionary = g.sections[g.sections.size() - 2]
+			check(str(pre_boss.template) == "antechamber", "gen %s anchors antechamber before arena" % str(r.id))
+			var exit_ok: bool = g.get("exit_pos", Vector2.ZERO) != Vector2.ZERO and int(floor(float(g.exit_pos.x) / 32.0)) >= int(pre_boss.x0) and int(floor(float(g.exit_pos.x) / 32.0)) <= int(pre_boss.x1)
+			check(exit_ok and float(g.exit_pos.x) < float(g.boss_arenas[0].trigger_x), "gen %s shining door reachable before boss trigger" % str(r.id))
 			check(g.enemies.size() >= 8, "gen %s enemy count %d" % [str(r.id), g.enemies.size()])
 			check(g.chests.size() >= 1 and g.checkpoints.size() >= 1 and g.lore.size() >= 1, "gen %s has chests/checkpoints/lore" % str(r.id))
 			check(g.ladders.size() >= 1, "gen %s has ladders" % str(r.id))
@@ -277,6 +289,53 @@ func run(m) -> int:
 			await frames(12)
 		check(main.state == "sanctuary" and main.level != null and main.level.mode == "sanctuary", "death returns to Sanctuary")
 		check(main.level.player != null and main.level.player.hp > 0.0, "player respawns alive in Sanctuary")
+	# --- 4b. shining door: leave without clearing enemies or the boss, [E] enters, next region unlocked ---
+	print("[4b] shining door (no boss required, E to enter)")
+	Profile.unlocked_regions = ["fallen"]
+	Profile.cinderheart_unlocked = false
+	Profile.run["in_region"] = false
+	Profile.run["next_region"] = ""
+	main.travel_to_region("fallen")
+	await frames(6)
+	check(main.state == "region" and main.level != null and main.level.mode == "region", "door test: entered fallen")
+	var dlv = main.level
+	var door_ok: bool = dlv != null and dlv.exit_door_pos != Vector2.ZERO
+	check(door_ok, "fallen level has shining door in antechamber")
+	if door_ok:
+		var door_tx: int = int(floor(dlv.exit_door_pos.x / 32.0))
+		var door_in_ante: bool = false
+		var last_pre_boss: String = ""
+		for seci in range(dlv.gen.sections.size()):
+			var sdec: Dictionary = dlv.gen.sections[seci]
+			if door_tx >= int(sdec.x0) and door_tx <= int(sdec.x1) and str(sdec.template) == "antechamber":
+				door_in_ante = true
+			if int(seci) == dlv.gen.sections.size() - 2:
+				last_pre_boss = str(sdec.template)
+		check(door_in_ante, "shining door stands inside the antechamber")
+		check(last_pre_boss == "antechamber", "antechamber is anchored before the boss arena (%s)" % last_pre_boss)
+		check(dlv.arenas.size() > 0 and dlv.exit_door_pos.x < float(dlv.arenas[0].trigger_x), "shining door lies before the boss trigger")
+		dlv.player.invuln = 999.0
+		dlv.player.global_position = dlv.exit_door_pos + Vector2(-60.0, -4.0)
+		dlv.player.velocity = Vector2.ZERO
+		await frames(3)
+		check(dlv.boss == null and not dlv.boss_active, "shining door reachable without boss fight")
+		check(dlv.interact_prompt.contains("Enter"), "shining door prompt: " + dlv.interact_prompt)
+		await frames(4)
+		check(main.state == "region", "shining door does not auto-enter")
+		await press_interact()
+		await frames(4)
+		check(main.state == "sanctuary" and main.level != null and main.level.mode == "sanctuary", "door with live enemies enters Sanctuary (%s)" % main.state)
+		check("hollow_mines" in Profile.unlocked_regions, "shining door opens the road to the next region")
+		check(not Profile.boss_was_defeated("iron_regent"), "door test did not require the boss")
+		check(Profile.next_door_region() == "hollow_mines", "sanctuary door points to hollow_mines")
+		if main.level != null and main.level.next_door_pos != Vector2.ZERO:
+			main.level.player.global_position = main.level.next_door_pos + Vector2(-60.0, -4.0)
+			main.level.player.velocity = Vector2.ZERO
+			await frames(3)
+			check(main.level.interact_prompt.contains("Enter"), "sanctuary door prompt: " + main.level.interact_prompt)
+			await press_interact()
+			await frames(5)
+			check(main.state == "region" and str(Profile.run.get("region", "")) == "hollow_mines", "sanctuary door leads to hollow_mines without boss")
 	# --- 5. boss fights ---
 	print("[5] boss fights")
 	var boss_ids: Array = ["iron_regent", "buried_titan", "hollow_stag", "silent_saint", "eternal_warden", "flame_devourer", "forgotten_king", "shattered_soul"]
@@ -628,27 +687,27 @@ func _boss_test(bid: String) -> void:
 		var breg: String = str(DB.boss(bid).region)
 		if breg != "cinderheart":
 			var want_next: String = DB.next_region_id(breg)
-			check(main.state == "region" and main.level != null and main.level.exit_door_open, "guardian door opens after reward (%s)" % bid)
-			check(str(Profile.run.get("next_region", "")) == want_next, "pending next region %s after %s" % [want_next, bid])
+			check(main.state == "region" and main.level != null and main.level.exit_door_pos != Vector2.ZERO, "shining door waits at level end (%s)" % bid)
 			if main.level != null and main.level.exit_door_pos != Vector2.ZERO:
-				main.level.player.global_position = main.level.exit_door_pos + Vector2(-50.0, -4.0)
+				main.level.player.global_position = main.level.exit_door_pos + Vector2(-60.0, -4.0)
 				main.level.player.velocity = Vector2.ZERO
 				await frames(2)
-				check(main.level.interact_prompt.contains("Enter"), "guardian door prompt (%s): %s" % [bid, main.level.interact_prompt])
-				main.level.player.global_position = main.level.exit_door_pos + Vector2(-4.0, -4.0)
-				main.level.player.velocity = Vector2.ZERO
-				await frames(6)
+				check(main.level.interact_prompt.contains("Enter"), "shining door [E] prompt (%s): %s" % [bid, main.level.interact_prompt])
+				await frames(4)
+				check(main.state == "region", "shining door waits for [E] (%s)" % bid)
+				await press_interact()
+				await frames(3)
 				check(main.state == "sanctuary" and main.level != null and main.level.mode == "sanctuary", "shining door leads to Sanctuary (%s)" % bid)
 			if main.level != null and main.level.mode == "sanctuary" and main.level.next_door_pos != Vector2.ZERO:
 				check(Profile.next_door_region() == want_next, "sanctuary door points to %s" % want_next)
-				await frames(3)
-				main.level.player.global_position = main.level.next_door_pos + Vector2(-50.0, -4.0)
+				main.level.player.global_position = main.level.next_door_pos + Vector2(-60.0, -4.0)
 				main.level.player.velocity = Vector2.ZERO
 				await frames(2)
-				check(main.level.interact_prompt.contains("Enter"), "sanctuary door prompt (%s): %s" % [bid, main.level.interact_prompt])
-				main.level.player.global_position = main.level.next_door_pos + Vector2(-4.0, -4.0)
-				main.level.player.velocity = Vector2.ZERO
-				await frames(8)
+				check(main.level.interact_prompt.contains("Enter"), "sanctuary door [E] prompt (%s): %s" % [bid, main.level.interact_prompt])
+				await frames(4)
+				check(main.state == "sanctuary", "sanctuary door waits for [E] (%s)" % bid)
+				await press_interact()
+				await frames(3)
 				check(main.state == "region" and str(Profile.run.get("region", "")) == want_next, "sanctuary shining door leads to %s" % want_next)
 	await frames(2)
 

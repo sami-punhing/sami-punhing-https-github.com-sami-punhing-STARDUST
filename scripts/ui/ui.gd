@@ -1510,11 +1510,11 @@ func _build_map() -> void:
 				_button("Fast travel", 1088, cps_y + 6, 130, 30, func(): _fast_travel(ci), can_ft, COL_GOLD, null, 12)
 			cps_y += 48.0
 		_label("Objective", 892, cps_y + 12, 300, 15, Color("#ffe6c0"), true)
-		var obj: String = "Defeat the guardian of this region, then step through the shining door at the end of its arena to return to the Sanctuary."
+		var obj: String = "Press [E] at the glowing shining door at the end of the level to return to the Sanctuary — the guardian is optional, and you need not clear every foe. In the Sanctuary, upgrade your weapons at Orla, then take the shining door on the right to the next region."
 		if bool(md.get("cinder", false)):
 			obj = "Defeat the Flame Devourer and the Forgotten King, then approach the Eternal Flame. The Mirror Gate opens only for one who carries all five truth fragments."
 		elif not md.get("boss", {}).is_empty():
-			obj = "Defeat %s, then step through the shining door at the end of the arena. In the Sanctuary, upgrade your weapons at Orla, then take the shining door on the right to the next region." % str(md.boss.name)
+			obj = "Find the glowing shining door at the end of the level and press [E] to return to the Sanctuary — %s is optional. Then take the shining door on the right to the next region." % str(md.boss.name)
 		_label(obj, 892, cps_y + 38, 326, 13, Color(0.82, 0.79, 0.74), false, true, 80.0)
 		_label("Explore: %d / %d sections" % [ex, md.get("sections", []).size()], 892, cps_y + 130, 326, 13, Color(0.75, 0.72, 0.67), false)
 	_button("Close  [M]", 950, 640, 210, 34, func(): _close_modal("map"), true, COL_ACCENT, null, 14)

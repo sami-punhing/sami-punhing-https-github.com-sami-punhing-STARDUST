@@ -159,7 +159,7 @@ func leave_region(keep_loadout: bool = true) -> void:
 
 
 func next_door_region() -> String:
-	# the region the shining door in the Sanctuary leads to (set by the guardian door)
+	# the region the shining door in the Sanctuary leads to (set by the level's shining door)
 	var rid: String = str(run.get("next_region", ""))
 	if rid == "":
 		return ""
@@ -168,6 +168,23 @@ func next_door_region() -> String:
 	if rid in unlocked_regions:
 		return rid
 	return ""
+
+
+func unlock_region(region_id: String) -> void:
+	# the shining door at the end of a level opens the road to the next region,
+	# even if the guardian of the current region still lives
+	if region_id == "":
+		return
+	if region_id == "cinderheart":
+		if not cinderheart_unlocked:
+			cinderheart_unlocked = true
+			save_profile()
+			profile_changed.emit()
+		return
+	if DB.REGION_BY_ID.has(region_id) and not region_id in unlocked_regions:
+		unlocked_regions.append(region_id)
+		save_profile()
+		profile_changed.emit()
 
 
 func on_death() -> void:

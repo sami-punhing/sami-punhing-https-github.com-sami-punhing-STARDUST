@@ -38,7 +38,7 @@ static func generate(region_id: String, seed_val: int, mode: String = "region") 
 		# anchored, every other section is shuffled; extras are occasionally inserted for variety)
 		var layout: Array = reg.layout
 		var interior: Array = []
-		for li in range(1, maxi(1, layout.size() - 2)):
+		for li in range(1, maxi(1, layout.size() - 1)):
 			interior.append(layout[li])
 		# Fisher-Yates shuffle seeded by the run seed
 		for i in range(interior.size() - 1, 0, -1):
@@ -54,7 +54,7 @@ static func generate(region_id: String, seed_val: int, mode: String = "region") 
 			interior.insert(ins, ex)
 		section_names = [layout[0]]
 		section_names.append_array(interior)
-		section_names.append(layout[layout.size() - 2])
+		section_names.append(layout[layout.size() - 1])
 		section_names.append("boss_arena")
 	# world dimensions
 	var max_h := 0
@@ -187,12 +187,16 @@ static func generate(region_id: String, seed_val: int, mode: String = "region") 
 			if not marker_acc["E"].is_empty():
 				var ep: Vector2i = marker_acc["E"][0]
 				harena["interact_x"] = float(ox + ep.x) * TILE + 16.0
+		elif tname == "antechamber":
+			# the shining exit door stands at the right of the antechamber, just before the
+			# guardian arena — the player can press [E] at it without clearing the level or the boss
+			out["exit_pos"] = Vector2((float(ox) + float(tw) - 2.5) * TILE, floor_world_y)
 		ox += tw
-	# end-of-level shining door (region mode): placed at the far right of the guardian arena,
-	# themed after the region that follows this one
+	# end-of-level shining door (region mode): themed after the region that follows this one
 	if not cinder and out.boss_arenas.size() > 0:
-		var ea: Dictionary = out.boss_arenas[0]
-		out["exit_pos"] = ea.get("exit_pos", Vector2.ZERO)
+		if out.get("exit_pos", Vector2.ZERO) == Vector2.ZERO:
+			var ea: Dictionary = out.boss_arenas[0]
+			out["exit_pos"] = ea.get("exit_pos", Vector2.ZERO)
 		out["exit_region"] = DB.next_region_id(region_id)
 	# ladders from grid
 	for x in range(width_tiles):
@@ -595,6 +599,11 @@ static func validate(out: Dictionary, reach: Dictionary) -> Dictionary:
 	var goal_y: float = float(h - 3) * TILE
 	if not reach.has(_cell_key(goal_x, goal_y, w, h)):
 		problems.append("exit unreachable")
+	# the shining door must always be reachable without fighting anything
+	var exit_pos: Vector2 = out.get("exit_pos", Vector2.ZERO)
+	if exit_pos != Vector2.ZERO:
+		if not reach.has(_cell_key(exit_pos.x, exit_pos.y, w, h)):
+			problems.append("shining door unreachable")
 	return {"ok": problems.is_empty(), "problems": problems, "reachable_tiles": reach.size()}
 
 
@@ -644,14 +653,14 @@ static func _build_sanctuary() -> Dictionary:
 			{"id": "archivist", "name": "The Archivist", "role": "archivist", "pos": Vector2(15.5 * TILE, floor_y)},
 			{"id": "vesper", "name": "Vesper, the Merchant", "role": "merchant", "pos": Vector2(20.5 * TILE, floor_y)},
 			{"id": "morgrave", "name": "Morgrave, the Bonekeeper", "role": "bonekeeper", "pos": Vector2(28.5 * TILE, floor_y)},
-			{"id": "carrow", "name": "Ser Carrow, the Lost Knight", "role": "knight", "pos": Vector2(37.5 * TILE, floor_y)},
-			{"id": "flame_child", "name": "The Flame Child", "role": "flame_child", "pos": Vector2(41.5 * TILE, floor_y)},
+			{"id": "carrow", "name": "Ser Carrow, the Lost Knight", "role": "knight", "pos": Vector2(34.5 * TILE, floor_y)},
+			{"id": "flame_child", "name": "The Flame Child", "role": "flame_child", "pos": Vector2(39.0 * TILE, floor_y)},
 		],
 		"portal_pos": Vector2(3.5 * TILE, floor_y),
-		"next_door_pos": Vector2(44.0 * TILE, floor_y),
+		"next_door_pos": Vector2(43.0 * TILE, floor_y),
 		"campfire_pos": Vector2(24.0 * TILE, floor_y),
 	}
-	for tx in [2, 6, 12, 18, 24, 31, 35, 42]:
+	for tx in [2, 6, 12, 18, 24, 31, 35]:
 		out.props.append({"kind": 8, "pos": Vector2((tx + 0.5) * TILE, floor_y - 100.0), "section": 0, "decor": true})
 	for tx in [13, 30]:
 		out.props.append({"kind": 10, "pos": Vector2((tx + 0.5) * TILE, floor_y), "section": 0, "decor": true})

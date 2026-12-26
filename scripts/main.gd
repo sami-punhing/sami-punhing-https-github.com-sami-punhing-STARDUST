@@ -149,7 +149,7 @@ func enter_region(region_id: String, seed_val: int, resume: bool = false) -> voi
 	if region_id == "cinderheart":
 		show_toast("The Cinderheart. Two guardians bar the Eternal Flame. The Mirror Gate waits in the heart chamber.", 4.0)
 	elif not resume and Profile.runs <= 1:
-		show_toast("Find the guardian's arena deeper in. Chests, shrines and lore tablets reward exploration.", 3.6)
+		show_toast("Find the glowing shining door at the end of the level — press [E] at it to return to the Sanctuary. The guardian arena lies beyond it.", 4.2)
 
 
 func travel_to_region(region_id: String) -> void:
@@ -189,11 +189,11 @@ func open_region_select() -> void:
 			if prev.is_empty():
 				lock_text = "Sealed."
 			else:
-				lock_text = "Defeat %s in %s to open this path." % [str(DB.boss(str(prev.boss)).name), str(prev.name)]
+				lock_text = "Defeat %s in %s — or take the shining door at the end of %s — to open this path." % [str(DB.boss(str(prev.boss)).name), str(prev.name), str(prev.name)]
 		infos.append({"id": r.id, "name": r.name, "subtitle": r.subtitle, "desc": r.desc, "depth": r.depth, "boss_name": str(DB.boss(str(r.boss)).name), "locked": not unlocked, "cleared": cleared, "lock_text": lock_text})
 	# Cinderheart card
 	var c_lock: bool = not Profile.cinderheart_unlocked
-	infos.append({"id": "cinderheart", "name": "The Cinderheart", "subtitle": "The Heart of the Flame", "desc": "Beyond the Eternal Warden's hall lies the chamber of the Eternal Flame itself. Two ancient guardians keep it — and the Mirror Gate hides a third. Only here can the final choice be made.", "depth": 6.0, "boss_name": "Flame Devourer & Forgotten King", "locked": c_lock, "cleared": Profile.boss_was_defeated("forgotten_king") and Profile.boss_was_defeated("flame_devourer"), "lock_text": "Defeat the Eternal Warden in the Ashen Citadel to open the way."})
+	infos.append({"id": "cinderheart", "name": "The Cinderheart", "subtitle": "The Heart of the Flame", "desc": "Beyond the Eternal Warden's hall lies the chamber of the Eternal Flame itself. Two ancient guardians keep it — and the Mirror Gate hides a third. Only here can the final choice be made.", "depth": 6.0, "boss_name": "Flame Devourer & Forgotten King", "locked": c_lock, "cleared": Profile.boss_was_defeated("forgotten_king") and Profile.boss_was_defeated("flame_devourer"), "lock_text": "Defeat the Eternal Warden in the Ashen Citadel — or take the shining door at the end of the Ashen Citadel — to open the way."})
 	Sfx.play_ui("open")
 	ui.open_region_select(infos)
 
@@ -490,8 +490,8 @@ func on_reward_continue(boss_id: String) -> void:
 	ui.force_clear()
 	set_ui_pause(false)
 	if state == "region" and level != null and level.mode == "region":
-		# stay in the arena: the shining door at its far end now leads back to the Sanctuary,
-		# and from there the matching door on the right leads on to the next region
+		# stay in the arena: the glowing shining door at the end of the level (right of the
+		# antechamber) leads back to the Sanctuary, and its twin there leads on to the next region
 		level.on_boss_reward_continue(boss_id)
 		state = "region"
 		Profile.save_profile()
@@ -517,13 +517,15 @@ func finish_run_to_sanctuary(reason: String = "victory") -> void:
 
 
 func on_exit_door_entered(next_id: String) -> void:
-	# stepped through the shining door at the end of a region's guardian arena
+	# pressed [E] at the shining door at the end of a region (right of the antechamber)
 	if state != "region" or level == null:
 		return
 	ui.force_clear()
 	set_ui_pause(false)
-	if next_id != "":
-		Profile.run["next_region"] = next_id
+	if next_id == "":
+		return
+	Profile.run["next_region"] = next_id
+	Profile.unlock_region(next_id)
 	Profile.leave_region(true)
 	Profile.save_profile()
 	enter_sanctuary(false)

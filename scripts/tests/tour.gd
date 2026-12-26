@@ -192,10 +192,20 @@ func run(m) -> int:
 	await snap("23_boon_modal")
 	main.resolve_boon(0, "")
 	await wait(3)
-	# boss arena
 	pl = lv.player
 	pl.invuln = 999.0
+	# the glowing shining door at the end of the level (right of the antechamber, before the arena)
+	if lv.exit_door_pos != Vector2.ZERO:
+		pl.facing = 1
+		pl.global_position = Vector2(lv.exit_door_pos.x - 72.0, lv.exit_door_pos.y - 4.0)
+		pl.velocity = Vector2.ZERO
+		lv.camera.position = pl.global_position + Vector2(62, -74)
+		lv.camera.reset_smoothing()
+		await wait(20)
+		await snap("28_shining_door_arena")
+	# boss arena
 	pl.global_position = Vector2(float(lv.arenas[0].arena.position.x) + 130.0, float(lv.arenas[0].floor_y) - 6.0)
+	pl.velocity = Vector2.ZERO
 	lv.camera.position = pl.global_position + Vector2(0, -74)
 	lv.camera.reset_smoothing()
 	await wait(6)
@@ -216,30 +226,38 @@ func run(m) -> int:
 			await snap("27_boss_reward")
 			main.ui._reward_continue()
 			await wait(12)
-			# the shining door to the next region opens at the end of the guardian arena
+			# press [E] at the shining door (right of the antechamber) to return to the Sanctuary
 			if lv.exit_door_pos != Vector2.ZERO:
-				pl.global_position = Vector2(lv.exit_door_pos.x - 150.0, lv.exit_door_pos.y - 4.0)
+				pl.global_position = Vector2(lv.exit_door_pos.x - 60.0, lv.exit_door_pos.y - 4.0)
 				pl.velocity = Vector2.ZERO
-				lv.camera.position = pl.global_position + Vector2(0, -74)
-				lv.camera.reset_smoothing()
-				await wait(14)
-				await snap("28_shining_door_arena")
-				# step through it to reach the Sanctuary
-				pl.global_position = lv.exit_door_pos + Vector2(-4.0, -4.0)
+				await wait(4)
+				Input.action_press("interact")
+				await wait(3)
+				Input.action_release("interact")
 				await wait(14)
 			var slv = main.level
 			if slv != null and slv.mode == "sanctuary" and slv.next_door_pos != Vector2.ZERO:
 				# the matching door on the right of the Sanctuary leads to the next region
-				slv.player.global_position = Vector2(slv.next_door_pos.x - 150.0, slv.next_door_pos.y - 4.0)
+				slv.player.invuln = 999.0
+				slv.player.facing = 1
+				slv.player.global_position = Vector2(slv.next_door_pos.x - 72.0, slv.next_door_pos.y - 4.0)
 				slv.player.velocity = Vector2.ZERO
-				slv.camera.position = slv.player.global_position + Vector2(0, -74)
+				slv.camera.position = slv.player.global_position + Vector2(62, -74)
 				slv.camera.reset_smoothing()
+				# let the arrival toast fade so the door screenshot is clean
+				await get_tree().create_timer(5.6).timeout
 				await wait(14)
 				await snap("28b_sanctuary_shining_door")
+				# [E] enters the Sanctuary door and travels to the next region
+				Input.action_press("interact")
+				await wait(3)
+				Input.action_release("interact")
+				await wait(16)
 		else:
 			print("WARN: reward screen not open after boss kill (state ", b.state if is_instance_valid(b) else "freed", " paused ", get_tree().paused, ")")
 	# 4. hollow mines
-	main.travel_to_region("hollow_mines")
+	if str(main.state) != "region" or str(Profile.run.get("region", "")) != "hollow_mines":
+		main.travel_to_region("hollow_mines")
 	await wait(26)
 	Input.action_press("move_right")
 	await wait(55)
