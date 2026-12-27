@@ -1,14 +1,38 @@
 # ASHENBOUND
 
+<p align="center">
+  <a href="https://github.com/sami-punhing/sami-punhing-https-github.com-sami-punhing-STARDUST/releases/latest/download/Ashenbound-Linux-x86_64">
+    <img src="docs/download_linux_button.png" alt="Download ASHENBOUND for Linux" width="680">
+  </a>
+</p>
+
+<p align="center"><b>Free Linux x86_64 build · single executable (~80 MB) · no install, no Godot required</b></p>
+
 A complete, playable dark-fantasy action roguelite platformer built with **Godot 4.3 / GDScript** (GL Compatibility renderer). Inspired by the pace and replayability of Dead Cells, with its own world, lore, characters, weapons, enemies, bosses and art.
 
 You are the **Ashenbound** — an ancient soldier revived by a blue flame in your chest. Carve through the ruined kingdom of **Elarion**, uncover the seven pages of truth behind the **Shattering**, slay the corrupted guardians, and decide the fate of the **Eternal Flame**.
 
 ---
 
-## Quick start
+## Download & play
 
-**Play the exported build (Linux x86_64):**
+**1. Download the game** — click the big button above, or grab the file directly:
+
+**[⬇ Download ASHENBOUND for Linux (v1.0.0, x86_64)](https://github.com/sami-punhing/sami-punhing-https-github.com-sami-punhing-STARDUST/releases/latest/download/Ashenbound-Linux-x86_64)**
+
+**2. Open a terminal in your Downloads folder and make it executable:**
+
+```bash
+chmod +x Ashenbound-Linux-x86_64
+```
+
+**3. Run the game:**
+
+```bash
+./Ashenbound-Linux-x86_64
+```
+
+It is a self-contained Linux desktop build (X11/Wayland, OpenGL 3.3 / GL Compatibility, keyboard + mouse or gamepad). No Godot installation needed. If you prefer to run the copy that ships inside the repo:
 
 ```bash
 ./build/linux/Ashenbound.x86_64
