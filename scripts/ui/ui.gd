@@ -28,6 +28,7 @@ var font_sc: Font = null
 var _icons: Texture2D = null
 var _weapons_tex: Texture2D = null
 var _last_pause_state: bool = false
+var credits_scroll: Control = null
 var _ui_panel: Texture2D = null
 var _ui_row: Texture2D = null
 var _ui_divider: Texture2D = null
@@ -246,6 +247,46 @@ class TitleEmbers extends Control:
 				draw_circle(pos, float(p["r"]) * 0.9, Color(0.66, 0.86, 1.0, a * 0.8))
 
 
+class CreditsScroll extends Control:
+	var content: Control = null
+	var clip_w: float = 800.0
+	var content_w: float = 760.0
+	var scroll_y: float = 0.0
+	var speed: float = 18.0
+	var hold_t: float = 1.6
+	var total_h: float = 0.0
+	var finished: bool = false
+	var _laid_out: bool = false
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		clip_contents = true
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		set_process(true)
+
+	func _process(delta: float) -> void:
+		if content == null:
+			return
+		var need_h: float = content.get_combined_minimum_size().y
+		if need_h > 1.0 and (not _laid_out or absf(need_h - total_h) > 0.5):
+			total_h = need_h
+			content.size = Vector2(content_w, total_h)
+			var dist: float = maxf(1.0, total_h - size.y + 48.0)
+			speed = clampf(dist / 156.0, 12.0, 34.0)
+			_laid_out = true
+		if not _laid_out or finished:
+			return
+		if hold_t > 0.0:
+			hold_t = maxf(0.0, hold_t - delta)
+			return
+		scroll_y += speed * delta
+		var max_scroll: float = maxf(0.0, total_h - size.y + 48.0)
+		if scroll_y >= max_scroll:
+			scroll_y = max_scroll
+			finished = true
+		content.position = Vector2((clip_w - content_w) * 0.5, -scroll_y)
+
+
 func _ready() -> void:
 	layer = 30
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -328,6 +369,7 @@ func _notify_pause() -> void:
 
 
 func _clear_root() -> void:
+	credits_scroll = null
 	for c in root.get_children():
 		c.queue_free()
 
@@ -825,19 +867,170 @@ func _build_confirm_new() -> void:
 
 
 func _build_credits() -> void:
-	_dim(0.9)
-	_panel(260, 80, 760, 560)
-	_logo("ASHENBOUND", 300, 102, 680, 38, Color("#ffe1a8"))
-	_ornament(640, 152, 360, 0.9)
-	_label("An original dark-fantasy action roguelite built in Godot 4.", 300, 178, 680, 15, Color(0.82, 0.78, 0.72))
-	_label("World, lore, characters, weapons, enemies and music are original works created for this game.", 300, 204, 680, 15, COL_TEXT, false, true, 44.0)
-	_label("— The Sanctuary —", 300, 268, 680, 17, Color("#ffd36b"), true)
-	_label("Orla, the Blacksmith   •   The Archivist   •   Vesper, the Merchant\nMorgrave, the Bonekeeper   •   Ser Carrow, the Lost Knight   •   The Flame Child", 300, 298, 680, 15, COL_TEXT, false, true, 60.0)
-	_label("— The Guardians —", 300, 366, 680, 17, Color("#ffd36b"), true)
-	_label("The Iron Regent   •   The Buried Titan   •   The Hollow Stag   •   The Silent Saint\nThe Eternal Warden   •   The Flame Devourer   •   The Forgotten King   •   The Shattered Soul", 300, 396, 680, 15, COL_TEXT, false, true, 60.0)
-	_label("— Design —", 300, 464, 680, 17, Color("#ffd36b"), true)
-	_label("Fluid platforming with coyote time, jump buffering, wall jumps, ledge grabs, rolling ground dodges and air dashes. 25 weapons with unique movesets, 6 rarity tiers, 11 modifiers, 39 enemies, 10 bosses, 7 regions + the Cinderheart, 8 mix-and-match armor sets, 10 weapon skins, 4 endings, and an Ember Fever kill-chain for souls and healing.", 300, 494, 680, 15, COL_TEXT, false, true, 100.0)
-	_button("Back", 560, 600, 360, 36, func(): open_title())
+	Sfx.play_music("blade", 1.4)
+	_bg("res://assets/sprites/bg_title.png", 0.84, Color(0.015, 0.012, 0.016, 1.0))
+	var embers := TitleEmbers.new()
+	embers.position = Vector2.ZERO
+	embers.size = Vector2(1280, 720)
+	root.add_child(embers)
+	var shade := ColorRect.new()
+	shade.color = Color(0.024, 0.018, 0.022, 0.66)
+	shade.position = Vector2(216, 78)
+	shade.size = Vector2(848, 538)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(shade)
+	var cr := CreditsScroll.new()
+	cr.position = Vector2(240, 84)
+	cr.size = Vector2(800, 516)
+	root.add_child(cr)
+	var vb := VBoxContainer.new()
+	vb.position = Vector2(20, 0)
+	vb.size = Vector2(760, 10)
+	vb.add_theme_constant_override("separation", 8)
+	cr.content = vb
+	cr.add_child(vb)
+	credits_scroll = cr
+
+	var ct := TextureRect.new()
+	ct.texture = _ui_crest
+	ct.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ct.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ct.custom_minimum_size = Vector2(760, 112)
+	ct.modulate = Color(1, 1, 1, 0.95)
+	ct.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(ct)
+	_credit_label(vb, "ASHENBOUND", 42, Color("#ffe1a8"), "title", 0)
+	_credit_rule(vb)
+	_credit_label(vb, "THE BALLAD OF THE FALLEN KING", 25, Color("#f2c171"), "title", 2)
+	_credit_label(vb, "A story of Elarion, and the crown that was never meant to last", 13, Color("#c9b08b"), "sc", 4)
+	_credit_gap(vb, 12)
+	_credit_label(vb, "Before Elarion had maps, it had a king.\nBefore it had a flame, it had a winter.", 16, Color("#d8c5aa"), "body", 7)
+	_credit_gap(vb, 10)
+
+	var chapters: Array = [
+		["— I · THE DYING CROWN —", "His name was written in every chronicle once. It is written in none of them now.\n\nHe was young when the snow came early and did not leave. The harvest blackened in the fields. The bells of the capital rang for the dead until the bellringers themselves fell silent. The court spoke of surrender. The priests spoke of penance. The young king spoke to no one. He wrapped himself in a grey cloak, took off his crown, and walked alone into the dark beneath the citadel, where the old fires were said to sleep."],
+		["— II · THE BARGAIN —", "At the root of the world he found a flame no larger than a coal. It did not burn him. It asked what he would give to keep his kingdom alive.\n\n\"Anything,\" he said.\n\n\"Even your name?\"\n\nHe thought of the children in the snow, the empty granaries, the bells. A king is only a servant with a heavier cloak. If his people lived, let them forget the servant.\n\nHe said yes. He carried the flame up into the light, and the winter broke."],
+		["— III · THE GOLDEN AGE —", "For a hundred years Elarion did not know death. The fields yielded gold. Towers rose higher than the mountains. The king's face never aged, though his friends did; he buried every one of them, and then their children, and then theirs. His scribes wrote of the King Who Endures. They no longer wrote his name. It slid from the pages like snow from a roof, and when he opened his own mouth to speak it, only the title came out.\n\nHe wore a crown of iron and told himself it was worth it. The Flame asked for nothing, at first. It only asked to be fed."],
+		["— IV · THE FIRST CRACK —", "The first crack was not made by an enemy. A plague-doctor demanded a cure. A general demanded a victory. A mother demanded her son. The Flame answered every prayer, and every answer cost a life somewhere the king could not see. He learned that the kingdom's light was a wick, and the wax was its people.\n\nHe tried to close the gates. He tried to starve the flame. He ordered the first guardians to bind it. Each oath he swore to protect Elarion became another chain around the same old coal. The court turned on itself. The Regent sealed the throne behind him. The first cracks spread through the floor of heaven, and the bells of Elarion rang all at once."],
+		["— V · THE KING WITHOUT A NAME —", "When the Flame shattered, the kingdom did not die. It only began to remember how. The king remained in the Cinderheart, neither alive nor gone, guarding a throne that had never truly been his. He forgot the grey cloak. He forgot the bargain. He forgot the boy who had once wanted only to save a field of wheat. What remained was a crown, a sword, and a question he could no longer answer: was I the king who saved them, or the king who ate them?\n\nThe histories call him the Forgotten King. They are kinder than he is. He does not ask to be remembered. He only asks that someone come far enough to hear the whole story."],
+		["— EPILOGUE · THE EMPTY THRONE —", "Every flame asks a price. Every kingdom chooses who pays it. The fallen king waits beneath the ash, not to keep his crown, but to see whether anyone will come who can finally refuse the bargain.\n\nThat is the story the Sanctuary tells in the dark. It is not a happy story. It is a true one. And somewhere below the ruined citadel, an empty throne still listens for footsteps."],
+	]
+	for ch in chapters:
+		_credit_label(vb, str(ch[0]), 15, Color("#e8b96f"), "sc", 4)
+		_credit_label(vb, str(ch[1]), 17, Color("#eadfcd"), "body", 7)
+		_credit_gap(vb, 14)
+
+	_credit_rule(vb)
+	_credit_gap(vb, 8)
+	_credit_label(vb, "ASHENBOUND", 30, Color("#ffe1a8"), "title", 0)
+	_credit_label(vb, "An original dark-fantasy action roguelite built in Godot 4.3", 14, Color("#cfbea4"), "sc", 4)
+	_credit_gap(vb, 12)
+
+	_credit_label(vb, "— THE SANCTUARY —", 15, Color("#ffd36b"), "sc", 6)
+	_credit_label(vb, "Orla, the Blacksmith  ·  The Archivist  ·  Vesper, the Merchant\nMorgrave, the Bonekeeper  ·  Ser Carrow, the Lost Knight  ·  The Flame Child", 15, Color("#e9dcc6"), "body", 7)
+	_credit_gap(vb, 10)
+
+	_credit_label(vb, "— THE GUARDIANS —", 15, Color("#ffd36b"), "sc", 6)
+	_credit_label(vb, "The Iron Regent  ·  The Buried Titan  ·  Gloomroot Matriarch  ·  The Hollow Stag\nThe Silent Saint  ·  Rimewrought Colossus  ·  The Eternal Warden\nThe Flame Devourer  ·  The Forgotten King  ·  The Shattered Soul", 15, Color("#e9dcc6"), "body", 7)
+	_credit_gap(vb, 10)
+
+	_credit_label(vb, "— WORLD OF ELARION —", 15, Color("#ffd36b"), "sc", 6)
+	_credit_label(vb, "Seven ruined regions and the Cinderheart\n25 weapons  ·  6 rarity tiers  ·  11 modifiers  ·  39 enemies  ·  10 bosses\n16 Ash Boons  ·  9 permanent upgrade lines  ·  8 armor sets  ·  10 weapon skins\n22 lore entries  ·  4 endings", 15, Color("#e9dcc6"), "body", 7)
+	_credit_gap(vb, 10)
+
+	_credit_label(vb, "— MUSIC —", 15, Color("#ffd36b"), "sc", 6)
+	_credit_label(vb, "Featured credits song — \"Blade\"\nOriginal ASHENBOUND score and soundscape\n13 music tracks  ·  106 sound effects", 15, Color("#e9dcc6"), "body", 7)
+	_credit_gap(vb, 10)
+
+	_credit_label(vb, "— CREATED WITH —", 15, Color("#ffd36b"), "sc", 6)
+	_credit_label(vb, "Godot 4.3  ·  GDScript\nOriginal world, lore, characters, weapons, enemies and art created for this game", 15, Color("#e9dcc6"), "body", 7)
+	_credit_gap(vb, 18)
+
+	_credit_rule(vb)
+	_credit_gap(vb, 10)
+	_credit_label(vb, "THE FLAME REMEMBERS", 28, Color("#ffd98f"), "title", 2)
+	_credit_label(vb, "Thank you for playing.", 16, Color("#e6d6bd"), "sc", 4)
+	_credit_gap(vb, 56)
+
+	# Top and bottom fades soften the roll like a cinematic curtain.
+	var ft := TextureRect.new()
+	ft.texture = _ui_fade_bottom
+	ft.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ft.stretch_mode = TextureRect.STRETCH_SCALE
+	ft.flip_v = true
+	ft.position = Vector2(240, 84)
+	ft.size = Vector2(800, 82)
+	ft.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(ft)
+	var fb := TextureRect.new()
+	fb.texture = _ui_fade_bottom
+	fb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fb.stretch_mode = TextureRect.STRETCH_SCALE
+	fb.position = Vector2(240, 518)
+	fb.size = Vector2(800, 82)
+	fb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(fb)
+
+	_label("ESC — return to title", 86, 664, 300, 11, Color(0.64, 0.56, 0.46), false, false, -1, HORIZONTAL_ALIGNMENT_LEFT)
+	_label("Music · \"Blade\"", 894, 664, 300, 11, Color(0.64, 0.56, 0.46), false, false, -1, HORIZONTAL_ALIGNMENT_RIGHT)
+	_button("Return to Title", 530, 652, 220, 36, func(): _credits_close(), true, COL_ACCENT, null, 14)
+
+
+func _credits_close() -> void:
+	Sfx.play_ui("back")
+	Sfx.play_music("menu", 0.9)
+	open_title()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if screen == "credits" and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_credits_close()
+
+
+func _credit_label(parent: Node, text: String, size: int, col: Color, kind: String = "body", line_spacing: int = 6) -> Label:
+	var l := Label.new()
+	l.text = text
+	var f: Font = font_body
+	if kind == "title":
+		f = font_title
+	elif kind == "bold":
+		f = font_bold
+	elif kind == "sc":
+		f = font_sc
+	l.add_theme_font_override("font", f)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_shadow_color", Color(0.02, 0.015, 0.02, 0.78))
+	l.add_theme_constant_override("shadow_offset_x", 1)
+	l.add_theme_constant_override("shadow_offset_y", 2)
+	l.add_theme_constant_override("shadow_outline_size", 2)
+	l.add_theme_constant_override("line_spacing", line_spacing)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.custom_minimum_size = Vector2(760, 0)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	return l
+
+
+func _credit_gap(parent: Node, h: float) -> void:
+	var sp := Control.new()
+	sp.custom_minimum_size = Vector2(0, h)
+	sp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(sp)
+
+
+func _credit_rule(parent: Node) -> void:
+	var dr := TextureRect.new()
+	dr.texture = _ui_divider
+	dr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	dr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	dr.custom_minimum_size = Vector2(760, 18)
+	dr.modulate = Color(1, 1, 1, 0.82)
+	dr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(dr)
 
 
 func _build_intro() -> void:

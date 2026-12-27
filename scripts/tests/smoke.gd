@@ -364,7 +364,17 @@ func _ui_smoke() -> void:
 	await frames(1)
 	check(ui.root.get_child_count() > 5, "title screen builds")
 	ui.set_screen("credits")
-	await frames(1)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(ui.root.get_child_count() > 8, "credits roll builds")
+	check(Sfx.current_music() == "blade", "credits plays Blade")
+	var csc = ui.credits_scroll
+	check(csc != null and float(csc.total_h) > 800.0, "credits roll lays out fallen king story")
+	if csc != null:
+		csc._process(3.0)
+		var cy0: float = float(csc.scroll_y)
+		csc._process(1.0)
+		check(float(csc.scroll_y) > cy0 + 1.0, "credits roll scrolls by itself")
 	ui.set_screen("confirm_new")
 	await frames(1)
 	ui.set_screen("intro")

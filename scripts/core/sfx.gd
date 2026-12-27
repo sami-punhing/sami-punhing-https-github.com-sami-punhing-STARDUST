@@ -109,14 +109,21 @@ func _get_music(track_name: String) -> AudioStream:
 		return _music_cache[track_name]
 	var path := MUSIC_DIR + track_name + ".ogg"
 	if not ResourceLoader.exists(path):
-		var wav_path := MUSIC_DIR + track_name + ".wav"
-		if ResourceLoader.exists(wav_path):
-			path = wav_path
+		var mp3_path := MUSIC_DIR + track_name + ".mp3"
+		if ResourceLoader.exists(mp3_path):
+			path = mp3_path
 		else:
-			return null
+			var wav_path := MUSIC_DIR + track_name + ".wav"
+			if ResourceLoader.exists(wav_path):
+				path = wav_path
+			else:
+				return null
 	var s = load(path)
 	if s is AudioStreamOggVorbis:
 		s.loop = true
+	elif s is AudioStreamMP3:
+		# The credits ballad plays through once while the roll scrolls.
+		s.loop = track_name != "blade"
 	elif s is AudioStreamWAV:
 		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		s.loop_end = int(s.get_length() * s.mix_rate)
