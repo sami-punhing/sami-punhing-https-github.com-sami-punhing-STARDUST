@@ -37,6 +37,8 @@ var _ui_fade_left: Texture2D = null
 var _ui_fade_bottom: Texture2D = null
 var _vignette: Texture2D = null
 var _btn_tex: Dictionary = {}
+var _npc_tex: Dictionary = {}
+var _ui_alcove: Texture2D = null
 
 
 class MapCanvas extends Control:
@@ -258,6 +260,9 @@ func _ready() -> void:
 	_ui_divider = _tex("res://assets/sprites/ui_divider.png")
 	_ui_crest = _tex("res://assets/sprites/ui_crest.png")
 	_ui_frame = _tex("res://assets/sprites/ui_screenframe.png")
+	_ui_alcove = _tex("res://assets/sprites/ui_portrait_alcove.png")
+	for nid in ["orla", "archivist", "vesper", "morgrave", "carrow", "flame_child"]:
+		_npc_tex[nid] = _tex("res://assets/sprites/npc_%s.png" % nid)
 	_ui_fade_left = _tex("res://assets/sprites/ui_fade_left.png")
 	_ui_fade_bottom = _tex("res://assets/sprites/ui_fade_bottom.png")
 	_vignette = _tex("res://assets/sprites/vignette.png")
@@ -1081,16 +1086,44 @@ func _build_npc() -> void:
 	var in_field: bool = bool(data.get("in_field", false))
 	var info: Dictionary = _npc_info(id)
 	_dim(0.72)
-	# left dialogue card
+	# left dialogue card with framed character portrait
 	_panel(44, 60, 350, 600, 0.95)
-	_icon_rect(int(info.icon), 68, 82, 52.0, Color(1, 1, 1, 1))
-	var nsz: int = 20 if str(info.name).length() <= 20 else 17
-	_label(str(info.name), 132, 82, 250, nsz, Color("#ffe6b8"), true, true, 58.0)
-	_label("In the field" if in_field else "Sanctuary", 132, 142, 250, 13, Color(info.col))
-	_label(_npc_line(id), 68, 174, 302, 15, Color(0.88, 0.84, 0.78), false, true, 248.0)
+	if _ui_alcove != null:
+		var alc := TextureRect.new()
+		alc.texture = _ui_alcove
+		alc.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		alc.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		alc.position = Vector2(45, 64)
+		alc.size = Vector2(128, 144)
+		alc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(alc)
+	else:
+		_panel(50, 68, 118, 132, 0.9, Color(info.col.r, info.col.g, info.col.b, 0.9))
+	var ptex: Texture2D = _npc_tex.get(id, null)
+	if ptex != null:
+		var spr := TextureRect.new()
+		spr.texture = ptex
+		spr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		spr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		if id == "flame_child":
+			# smaller figure: scale up so the cloak and ember core fill the alcove
+			spr.position = Vector2(39, 42)
+			spr.size = Vector2(140, 160)
+		else:
+			spr.position = Vector2(55, 71)
+			spr.size = Vector2(108, 126)
+		spr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(spr)
+	else:
+		_icon_rect(int(info.icon), 78, 92, 64.0, Color(1, 1, 1, 1))
+	var nsz: int = 18 if str(info.name).length() <= 20 else 16
+	var short_name: bool = str(info.name).length() <= 15
+	_label(str(info.name), 184, 98 if short_name else 88, 200, nsz, Color("#ffe6b8"), true, true, 52.0)
+	_label("In the field" if in_field else "Sanctuary", 186, 146, 190, 12, Color(info.col))
+	_label(_npc_line(id), 68, 212, 302, 15, Color(0.88, 0.84, 0.78), false, true, 224.0)
 	var msg_txt: String = str(data.get("msg", ""))
 	if msg_txt != "":
-		_label(msg_txt, 68, 432, 302, 14, COL_GOLD, false, true, 100.0)
+		_label(msg_txt, 68, 444, 302, 14, COL_GOLD, false, true, 96.0)
 	_button("Leave", 68, 590, 302, 42, func(): _close_modal("npc"))
 	# right content
 	_panel(412, 60, 824, 600, 0.95)

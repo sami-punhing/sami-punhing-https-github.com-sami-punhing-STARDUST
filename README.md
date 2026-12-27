@@ -99,6 +99,7 @@ Key bindings live in `scripts/core/cfg.gd` (`Cfg.ACTIONS`) and are easy to edit.
 - **Morgrave the Bonekeeper** — permanent upgrades with souls (vitality, flasks, damage, double jump, air dash, ultimate, fortune, boon slots, and **Cinder Fever** for a longer, richer kill-chain).
 - **Ser Carrow, the Lost Knight** — side quest ("find my banner"), appears in a random location in regions with a quest marker; completing it unlocks him as a temporary companion and the Bone Warrior armor set.
 - **The Flame Child** — story companion whose dialogue evolves with lore, bosses and endings; pushes the central mystery.
+- **In-world NPC presentation**: hand-painted full-body sprites for all six Sanctuary characters with role-coloured auras, ground glow, drifting motes and floating nameplates; dialogue panels show the character inside a carved stone portrait alcove.
 - **Random events** (10 kinds): trapped merchant, mimic chest, hidden elite ambush, cursed altar (shrine trade-off), guarded treasure room, lost NPC asking for help, weapon shrine, corrupted swarm room, secret passage, wandering hunter/mini-boss.
 
 ### Progression

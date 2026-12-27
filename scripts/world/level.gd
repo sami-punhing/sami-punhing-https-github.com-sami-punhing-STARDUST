@@ -91,6 +91,7 @@ var _chunk_order: Array = []
 var _sheet: Texture2D = null
 var _props_tex: Texture2D = null
 var _weapons_tex: Texture2D = null
+var _npc_tex: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var _t: float = 0.0
 var _vis_t: float = 0.0
@@ -222,6 +223,10 @@ func _ready() -> void:
 	heart_pos = gen.get("heart_pos", Vector2.ZERO)
 	mirror_pos = gen.get("mirror_pos", Vector2.ZERO)
 	_font_title = load("res://assets/fonts/Cinzel.ttf")
+	for nid in ["orla", "archivist", "vesper", "morgrave", "carrow", "flame_child"]:
+		var npath: String = "res://assets/sprites/npc_%s.png" % nid
+		if ResourceLoader.exists(npath):
+			_npc_tex[nid] = load(npath)
 	if _font_title == null:
 		_font_title = ThemeDB.fallback_font
 	_font_door = load("res://assets/fonts/CinzelDecorative-Regular.ttf")
@@ -2361,86 +2366,125 @@ func _draw_sanctuary() -> void:
 	# name sign texts are shown by UI prompt
 
 
-func _draw_knight_npc(pos: Vector2) -> void:
-	# Carrow field sprite (uses a pale knight silhouette)
-	var s: float = 42.0
+func _npc_visual(id: String) -> Dictionary:
+	match id:
+		"orla":
+			return {"accent": Color("#ff9a4a"), "top": 103.0, "label": "ORLA  ·  BLACKSMITH", "aura": 0.10}
+		"archivist":
+			return {"accent": Color("#82ccff"), "top": 108.0, "label": "THE ARCHIVIST", "aura": 0.09}
+		"vesper":
+			return {"accent": Color("#ffd166"), "top": 111.0, "label": "VESPER  ·  MERCHANT", "aura": 0.09}
+		"morgrave":
+			return {"accent": Color("#8ff0b4"), "top": 120.0, "label": "MORGRAVE  ·  BONEKEEPER", "aura": 0.11}
+		"carrow":
+			return {"accent": Color("#a8d8ff"), "top": 118.0, "label": "SER CARROW  ·  LOST KNIGHT", "aura": 0.11}
+		"flame_child":
+			return {"accent": Color("#ff9a3c"), "top": 76.0, "label": "THE FLAME CHILD", "aura": 0.16}
+	return {"accent": Color("#e8c27a"), "top": 104.0, "label": "WANDERER", "aura": 0.09}
+
+
+func _draw_npc_nameplate(bx: float, by: float, info: Dictionary, near: bool, t_phase: float) -> void:
+	if _font_title == null:
+		return
+	var label: String = str(info.label)
+	var acc: Color = info.accent
+	var fsize: int = 11
+	var tw: float = _font_title.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+	var w: float = tw + 36.0
+	var h: float = 18.0
+	var px: float = clampf(bx - w * 0.5, 6.0, float(width) * TILE - 6.0 - w)
+	var py: float = by - float(info.top) - 28.0 + sin(_vis_t * 1.7 + t_phase) * 0.8
+	var a: float = 1.0 if near else 0.88
+	# plaque body with chamfered feel
+	draw_rect(Rect2(px + 1.0, py + 2.0, w, h), Color(0, 0, 0, 0.38 * a))
+	draw_rect(Rect2(px, py, w, h), Color(0.045, 0.035, 0.04, 0.84 * a))
+	draw_rect(Rect2(px, py, w, 1.0), Color(0.86, 0.68, 0.4, (0.82 if near else 0.55) * a))
+	draw_rect(Rect2(px, py + h - 1.0, w, 1.0), Color(0.34, 0.25, 0.18, 0.8 * a))
+	draw_rect(Rect2(px, py, 1.0, h), Color(acc.r, acc.g, acc.b, (0.85 if near else 0.5) * a))
+	draw_rect(Rect2(px + w - 1.0, py, 1.0, h), Color(acc.r, acc.g, acc.b, (0.85 if near else 0.5) * a))
+	# accent diamonds at both ends
+	for dx in [px + 7.0, px + w - 7.0]:
+		draw_colored_polygon([Vector2(dx, py + 5.0), Vector2(dx + 3.0, py + h * 0.5), Vector2(dx, py + h - 5.0), Vector2(dx - 3.0, py + h * 0.5)], Color(acc.r, acc.g, acc.b, 0.95 * a))
+	# text with dark shadow
+	var tx: float = px + (w - tw) * 0.5
+	var ty: float = py + 12.9
+	var col: Color = Color(1.0, 0.94, 0.8, a) if near else Color(0.94, 0.86, 0.72, a)
+	draw_string(_font_title, Vector2(tx + 1.0, ty + 1.2), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color(0.02, 0.015, 0.02, 0.9))
+	draw_string(_font_title, Vector2(tx, ty), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, col)
+
+
+func _draw_npc_character(pos: Vector2, id: String, phase: float) -> void:
+	var info: Dictionary = _npc_visual(id)
+	var acc: Color = info.accent
 	var bx: float = pos.x
 	var by: float = pos.y
-	draw_set_transform(Vector2(bx, by - 2.0), 0.0, Vector2(1.0, 0.3))
-	draw_circle(Vector2.ZERO, 14.0, Color(0, 0, 0, 0.3))
+	var bob: float = sin(_vis_t * 1.8 + phase * 1.4) * 1.15
+	var near: bool = false
+	if player != null:
+		near = absf(player.global_position.x - bx) < 62.0 and absf(player.global_position.y - by) < 90.0
+	# contact shadow
+	draw_set_transform(Vector2(bx, by - 1.5), 0.0, Vector2(1.0, 0.30))
+	draw_circle(Vector2.ZERO, 23.0, Color(0, 0, 0, 0.42))
+	draw_circle(Vector2.ZERO, 14.0, Color(0, 0, 0, 0.28))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_rect(Rect2(bx - 10.0, by - 42.0, 20.0, 34.0), Color("#6d7fa0"))
-	draw_rect(Rect2(bx - 13.0, by - 32.0, 26.0, 6.0), Color("#8fa3c4"))
-	draw_circle(Vector2(bx, by - 50.0), 10.0, Color("#9fb3d1"))
-	draw_rect(Rect2(bx - 10.0, by - 54.0, 20.0, 5.0), Color("#596a86"))
-	draw_circle(Vector2(bx, by - 50.0), 3.0, Color("#bfe9ff"))
-	draw_arc(Vector2(bx, by - 26.0), 26.0 + 2.0 * sin(_vis_t * 3.0), 0.0, TAU, 18, Color(0.7, 0.85, 1.0, 0.3), 2.0)
-	draw_line(Vector2(bx + 12.0, by - 34.0), Vector2(bx + 20.0, by - 4.0), Color("#c9d3e6"), 3.0)
+	# ground light pool and soft aura behind the figure
+	var pulse: float = 0.5 + 0.5 * sin(_vis_t * 1.9 + phase)
+	draw_set_transform(Vector2(bx, by - 5.0), 0.0, Vector2(1.0, 0.42))
+	draw_circle(Vector2.ZERO, 34.0 + 3.0 * pulse, Color(acc.r, acc.g, acc.b, float(info.aura) * 0.9))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_circle(Vector2(bx, by - 52.0 + bob), 34.0 + 3.0 * pulse, Color(acc.r, acc.g, acc.b, float(info.aura) * 0.42))
+	# character sprite
+	var tex: Texture2D = _npc_tex.get(id, null)
+	if tex != null:
+		draw_texture_rect(tex, Rect2(bx - 56.0, by - 122.0 + bob, 112.0, 128.0), false)
+	else:
+		draw_rect(Rect2(bx - 12.0, by - 64.0, 24.0, 64.0), acc.darkened(0.35))
+		draw_circle(Vector2(bx, by - 72.0), 9.0, Color("#d9c2a8"))
+	# faint front glow so faces and gear stay readable even in the darkest corners
+	draw_circle(Vector2(bx, by - 54.0 + bob), 28.0, Color(acc.r, acc.g, acc.b, 0.025))
+	# role-specific rising motes / glints
+	var n_motes: int = 7 if id != "flame_child" else 13
+	for i in range(n_motes):
+		var tt: float = fposmod(_vis_t * (0.26 + 0.04 * (i % 3)) + i * 0.173 + phase * 0.11, 1.0)
+		var side: float = sin(_vis_t * 0.8 + i * 2.4 + phase) * (16.0 + (i % 4) * 7.0)
+		var mx: float = bx + side + (24.0 if id == "orla" else (-20.0 if id == "vesper" else 0.0))
+		var my: float = by - 26.0 - tt * (74.0 if id != "flame_child" else 58.0)
+		var ma: float = clampf(1.0 - tt, 0.0, 1.0) * (0.55 + 0.35 * sin(_vis_t * 3.0 + i))
+		var mr: float = 1.2 + 1.0 * (1.0 - tt)
+		match id:
+			"orla":
+				draw_circle(Vector2(mx, my), mr * 2.4, Color(1.0, 0.5, 0.2, ma * 0.15))
+				draw_circle(Vector2(mx, my), mr, Color(1.0, 0.68, 0.32, ma))
+			"archivist":
+				draw_rect(Rect2(mx - 1.5, my - 1.5, 3.0 + 2.0 * (1.0 - tt), 3.0), Color(0.62, 0.86, 1.0, ma * 0.85))
+				draw_circle(Vector2(mx, my - 3.0), 1.2, Color(0.85, 0.95, 1.0, ma))
+			"vesper":
+				var tw: float = 1.8 + 2.6 * absf(sin(_vis_t * 3.2 + i * 1.7))
+				draw_line(Vector2(mx - tw, my), Vector2(mx + tw, my), Color(1.0, 0.86, 0.48, ma * 0.8), 1.0)
+				draw_line(Vector2(mx, my - tw), Vector2(mx, my + tw), Color(1.0, 0.86, 0.48, ma * 0.8), 1.0)
+				draw_circle(Vector2(mx, my), 1.1, Color(1.0, 0.94, 0.7, ma))
+			"morgrave":
+				draw_circle(Vector2(mx, my), mr * 2.2, Color(0.55, 0.95, 0.7, ma * 0.12))
+				draw_circle(Vector2(mx, my), mr * 0.9, Color(0.66, 1.0, 0.8, ma * 0.85))
+			"carrow":
+				draw_circle(Vector2(mx, my), mr * 2.0, Color(0.6, 0.82, 1.0, ma * 0.12))
+				draw_circle(Vector2(mx, my), mr * 0.85, Color(0.78, 0.92, 1.0, ma * 0.85))
+			"flame_child":
+				var swirl: float = _vis_t * 1.3 + i * 1.31
+				mx = bx + cos(swirl) * (12.0 + (i % 3) * 7.0)
+				my = by - 48.0 + sin(swirl * 1.3) * 22.0 - tt * 22.0
+				draw_circle(Vector2(mx, my), mr * 1.9, Color(1.0, 0.48, 0.16, ma * 0.18))
+				draw_circle(Vector2(mx, my), mr * 0.85, Color(1.0, 0.76, 0.36, ma))
+	# nameplate
+	_draw_npc_nameplate(bx, by, info, near, phase)
+
+
+func _draw_knight_npc(pos: Vector2) -> void:
+	_draw_npc_character(pos, "carrow", 4.0)
 
 
 func _draw_sanctuary_npc(i: int, n: Dictionary) -> void:
-	var pos: Vector2 = n.pos
-	var role: String = str(n.role)
-	var col: Color = Color("#b08a5e")
-	var accent: Color = Color("#ffd36b")
-	match role:
-		"blacksmith": col = Color("#b5533a"); accent = Color("#ffb15a")
-		"archivist": col = Color("#5a6fb0"); accent = Color("#bfe9ff")
-		"merchant": col = Color("#b08a2e"); accent = Color("#ffe08a")
-		"bonekeeper": col = Color("#6f7b6a"); accent = Color("#b8ffcf")
-		"knight": col = Color("#6d7fa0"); accent = Color("#bfe9ff")
-		"flame_child": col = Color("#e06a2a"); accent = Color("#fff0b8")
-	var bob: float = sin(_vis_t * 2.0 + i * 1.1) * 1.5
-	var bx: float = pos.x
-	var by: float = pos.y
-	draw_set_transform(Vector2(bx, by - 2.0), 0.0, Vector2(1.0, 0.3))
-	draw_circle(Vector2.ZERO, 16.0, Color(0, 0, 0, 0.32))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# aura
-	draw_circle(Vector2(bx, by - 30.0), 32.0 + 2.0 * sin(_vis_t * 1.8 + i), Color(accent.r, accent.g, accent.b, 0.07))
-	# cloak
-	draw_colored_polygon([Vector2(bx - 14.0, by), Vector2(bx - 10.0 + bob * 0.4, by - 42.0), Vector2(bx + 10.0 + bob * 0.4, by - 42.0), Vector2(bx + 14.0, by)], col.darkened(0.15))
-	draw_rect(Rect2(bx - 10.0 + bob * 0.4, by - 42.0, 20.0, 24.0), col)
-	draw_rect(Rect2(bx - 3.0, by - 42.0, 6.0, 34.0), accent.darkened(0.2))
-	# head / hood / mask
-	draw_circle(Vector2(bx + bob * 0.4, by - 50.0), 10.0, Color("#1c1824"))
-	draw_circle(Vector2(bx + bob * 0.4, by - 49.0), 6.5, Color("#d9c2a8") if role != "flame_child" else Color("#ffd6a0"))
-	# eyes
-	draw_circle(Vector2(bx - 2.0 + bob * 0.4, by - 50.0), 1.5, accent)
-	draw_circle(Vector2(bx + 3.0 + bob * 0.4, by - 50.0), 1.5, accent)
-	# role accessories
-	match role:
-		"blacksmith":
-			draw_rect(Rect2(bx + 12.0, by - 40.0, 5.0, 30.0), Color("#4a3a2f"))
-			draw_rect(Rect2(bx + 5.0 + bob * 0.4, by - 66.0, 18.0, 10.0), Color("#8b919e"))
-		"archivist":
-			draw_rect(Rect2(bx - 14.0 + bob * 0.4, by - 60.0, 28.0, 8.0), Color("#26325c"))
-			draw_rect(Rect2(bx - 8.0 + bob * 0.4, by - 66.0, 16.0, 8.0), Color("#26325c"))
-			draw_rect(Rect2(bx + 14.0, by - 30.0, 8.0, 14.0), Color("#c9b68a"))
-		"merchant":
-			draw_circle(Vector2(bx + 15.0, by - 22.0), 8.0, Color("#6b5322"))
-			draw_circle(Vector2(bx + 15.0, by - 22.0), 4.0, accent)
-			draw_rect(Rect2(bx - 20.0, by - 36.0, 12.0, 26.0), Color("#5a4a32"))
-		"bonekeeper":
-			draw_circle(Vector2(bx + bob * 0.4, by - 58.0), 12.0, Color("#e8e3d4"))
-			draw_circle(Vector2(bx - 4.0 + bob * 0.4, by - 57.0), 2.4, Color("#1c1824"))
-			draw_circle(Vector2(bx + 4.0 + bob * 0.4, by - 57.0), 2.4, Color("#1c1824"))
-			draw_line(Vector2(bx + 14.0, by - 44.0), Vector2(bx + 16.0, by - 2.0), Color("#c9c2b0"), 3.0)
-			draw_circle(Vector2(bx + 14.0, by - 46.0), 5.0, Color("#e8e3d4"))
-		"knight":
-			draw_rect(Rect2(bx - 9.0, by - 54.0, 18.0, 6.0), Color("#596a86"))
-			draw_line(Vector2(bx + 14.0, by - 40.0), Vector2(bx + 18.0, by - 4.0), Color("#c9d3e6"), 3.0)
-			draw_arc(Vector2(bx, by - 30.0), 28.0 + 2.0 * sin(_vis_t * 3.0), 0.0, TAU, 18, Color(0.7, 0.85, 1.0, 0.28), 2.0)
-		"flame_child":
-			draw_circle(Vector2(bx + bob * 0.4, by - 50.0), 12.0, Color("#fff0b8"))
-			for j in range(3):
-				var sway: float = sin(_vis_t * 6.0 + j * 1.7) * 3.0
-				var hh: float = 20.0 - j * 5.0
-				draw_colored_polygon([Vector2(bx - 7.0 + j * 4.0 + sway * 0.3, by - 60.0), Vector2(bx - 3.0 + j * 4.0 + sway, by - 60.0 - hh), Vector2(bx + 1.0 + j * 4.0 + sway * 0.3, by - 60.0)], Color("#ff8a32") if j < 2 else Color("#ffd36b"))
-	# tiny feet shadow highlight
-	draw_circle(Vector2(bx, by), 1.5, accent)
-	# nameplate tick
-	draw_circle(Vector2(bx, by - 76.0 + sin(_vis_t * 2.6 + i)), 2.2, accent)
+	_draw_npc_character(n.pos, str(n.id), float(i))
 
 
 # ===========================================================================

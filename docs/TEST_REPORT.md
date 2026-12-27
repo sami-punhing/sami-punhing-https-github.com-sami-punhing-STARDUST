@@ -10,7 +10,7 @@ Command:
 godot --headless --path . -- --smoke
 ```
 
-**Latest result: `=== RESULT: 1535 passed, 0 failed ===`, exit code 0, zero script errors.** (Passed-check count can vary by a few between runs because loot rolls, shop offers and modifier rolls are random.)
+**Latest result: `=== RESULT: 1537 passed, 0 failed ===`, exit code 0, zero script errors.** (Passed-check count can vary by a few between runs because loot rolls, shop offers and modifier rolls are random.)
 
 The suite boots the real game (autoloads, main scene, real levels, real UI) and drives systems directly and through simulated input:
 
@@ -43,6 +43,12 @@ Selected screenshots are stored in `docs/screenshots/` (37 optimized JPGs), all 
 - HUD leaked behind full-screen NPC and ending-choice panels; both are now HUD-hidden full-screen screens with the filigree frame.
 - Default grey HSliders/scrollbars clashed with the kit; replaced with carved gold sliders and scrollbars.
 - Title stats/footer labels were too small and tagline was cramped under the wordmark.
+
+NPC art pass (same screenshots refreshed):
+- Replaced the six primitive geometric world NPCs with full-body painted pixel sprites (`tools/gen_npcs.py` → `npc_orla/archivist/vesper/morgrave/carrow/flame_child.png`) with distinct silhouettes, shading, gear and thematic rim lighting.
+- Added in-world contact shadows, role-coloured ground light/auras, drifting ember/rune/coin/ghost motes and readable floating nameplates; the field event version of Ser Carrow uses the same sprite.
+- NPC dialogue panels now show the character inside an arched stone-and-iron portrait alcove (`ui_portrait_alcove.png`); the Flame Child portrait is scaled to fill the niche.
+- All six dialogue panels and the Sanctuary row were inspected in the tour; layout verified with no clipped dialogue.
 
 Earlier tour fixes (preserved):
 
