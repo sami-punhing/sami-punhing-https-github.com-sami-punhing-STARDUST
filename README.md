@@ -44,6 +44,12 @@ Or, from any terminal on this machine, use the installed launcher:
 CHI        # also works lowercase: chi
 ```
 
+**Desktop app (Linux):** this machine has ASHENBOUND registered as a desktop application — open your application launcher/search bar and search **ASHENBOUND**. To re-install or register it on another Linux user account:
+
+```bash
+./tools/install_desktop.sh
+```
+
 **Or run from source with Godot 4.3:**
 
 ```bash
