@@ -3,17 +3,17 @@ class_name GameUI
 ## All menus, dialogs and full-screen panels of ASHENBOUND (built in code on a small
 ## set of styled primitives). Gameplay modals keep the HUD visible; full screens hide it.
 
-const COL_TEXT := Color("#efe6d6")
-const COL_DIM := Color("#a79f96")
-const COL_GOLD := Color("#ffd36b")
-const COL_ACCENT := Color("#ffb15a")
-const COL_BG := Color("#120e1a")
-const COL_PANEL := Color("#191423")
-const COL_BORDER := Color("#8a6a3c")
-const COL_RED := Color("#ff6a6a")
-const COL_GREEN := Color("#8fe6a4")
-const COL_BLUE := Color("#9fd8ff")
-const GAMEPLAY_MODALS := ["merchant", "lore", "boon", "loot", "event", "ending_choice", "npc"]
+const COL_TEXT := Color("#f1e6d2")
+const COL_DIM := Color("#b3a48d")
+const COL_GOLD := Color("#f2c171")
+const COL_ACCENT := Color("#e0914a")
+const COL_BG := Color("#0d0a0e")
+const COL_PANEL := Color("#1a1518")
+const COL_BORDER := Color("#b08750")
+const COL_RED := Color("#e0655a")
+const COL_GREEN := Color("#9cc48a")
+const COL_BLUE := Color("#93c8e6")
+const GAMEPLAY_MODALS := ["merchant", "lore", "boon", "loot", "event"]
 const PAUSE_SCREENS := ["pause", "inventory", "map", "quests", "reward", "death", "ending", "ending_choice", "loot", "settings_pause"]
 
 var main = null
@@ -24,9 +24,19 @@ var data: Dictionary = {}
 var font_title: Font = null
 var font_bold: Font = null
 var font_body: Font = null
+var font_sc: Font = null
 var _icons: Texture2D = null
 var _weapons_tex: Texture2D = null
 var _last_pause_state: bool = false
+var _ui_panel: Texture2D = null
+var _ui_row: Texture2D = null
+var _ui_divider: Texture2D = null
+var _ui_crest: Texture2D = null
+var _ui_frame: Texture2D = null
+var _ui_fade_left: Texture2D = null
+var _ui_fade_bottom: Texture2D = null
+var _vignette: Texture2D = null
+var _btn_tex: Dictionary = {}
 
 
 class MapCanvas extends Control:
@@ -191,14 +201,70 @@ class MapCanvas extends Control:
 		_ftxt(Vector2(40, ly + 50), "Active checkpoints can be used to fast-travel from the list on the right.", 12, Color(0.6, 0.58, 0.55), false)
 
 
+class TitleEmbers extends Control:
+	var parts: Array = []
+	var t: float = 0.0
+	var rng := RandomNumberGenerator.new()
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+		rng.seed = 1337
+		for i in range(48):
+			parts.append(_spawn(true))
+
+	func _spawn(anywhere: bool) -> Dictionary:
+		return {
+			"x": rng.randf_range(0.0, 1280.0),
+			"y": rng.randf_range(0.0, 720.0) if anywhere else rng.randf_range(700.0, 740.0),
+			"vy": rng.randf_range(14.0, 52.0), "vx": rng.randf_range(-10.0, 18.0),
+			"r": rng.randf_range(1.0, 2.7), "ph": rng.randf_range(0.0, TAU),
+			"sp": rng.randf_range(1.0, 2.8), "a": rng.randf_range(0.22, 0.8),
+			"warm": rng.randf() < 0.7,
+		}
+
+	func _process(delta: float) -> void:
+		t += delta
+		for i in range(parts.size()):
+			var p: Dictionary = parts[i]
+			p["y"] = float(p["y"]) - float(p["vy"]) * delta
+			p["x"] = float(p["x"]) + (float(p["vx"]) + sin(t * float(p["sp"]) + float(p["ph"])) * 14.0) * delta
+			if float(p["y"]) < 84.0:
+				parts[i] = _spawn(false)
+		queue_redraw()
+
+	func _draw() -> void:
+		for p in parts:
+			var a: float = float(p["a"]) * (0.55 + 0.45 * sin(t * float(p["sp"]) * 2.0 + float(p["ph"])))
+			var pos := Vector2(float(p["x"]), float(p["y"]))
+			if bool(p["warm"]):
+				draw_circle(pos, float(p["r"]) * 2.6, Color(1.0, 0.45, 0.16, a * 0.15))
+				draw_circle(pos, float(p["r"]), Color(1.0, 0.64, 0.3, a))
+			else:
+				draw_circle(pos, float(p["r"]) * 0.9, Color(0.66, 0.86, 1.0, a * 0.8))
+
+
 func _ready() -> void:
 	layer = 30
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	font_title = _font("res://assets/fonts/CinzelDecorative-Regular.ttf")
 	font_bold = _font("res://assets/fonts/Cinzel.ttf")
 	font_body = _font("res://assets/fonts/Spectral-Regular.ttf")
+	font_sc = _font("res://assets/fonts/Spectral-SemiBold.ttf")
 	_icons = _tex("res://assets/sprites/ui_icons.png")
 	_weapons_tex = _tex("res://assets/sprites/weapons.png")
+	_ui_panel = _tex("res://assets/sprites/ui_panel.png")
+	_ui_row = _tex("res://assets/sprites/ui_panel_row.png")
+	_ui_divider = _tex("res://assets/sprites/ui_divider.png")
+	_ui_crest = _tex("res://assets/sprites/ui_crest.png")
+	_ui_frame = _tex("res://assets/sprites/ui_screenframe.png")
+	_ui_fade_left = _tex("res://assets/sprites/ui_fade_left.png")
+	_ui_fade_bottom = _tex("res://assets/sprites/ui_fade_bottom.png")
+	_vignette = _tex("res://assets/sprites/vignette.png")
+	_btn_tex.clear()
+	for bv in ["iron", "gilded", "crimson", "disabled"]:
+		for bs in ["normal", "hover", "pressed", "disabled"]:
+			_btn_tex[bv + "_" + bs] = _tex("res://assets/sprites/ui_btn_%s_%s.png" % [bv, bs])
 	hud = Hud.new()
 	hud.main = main
 	add_child(hud)
@@ -291,6 +357,8 @@ func _rebuild() -> void:
 		_:
 			screen = ""
 			root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if hides_hud():
+		_frame()
 
 
 # ===========================================================================
@@ -312,6 +380,65 @@ func _bg(path: String, dim_alpha: float = 0.5, dim_col: Color = Color(0.04, 0.03
 		cr.size = Vector2(1280, 720)
 		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(cr)
+	if _vignette != null:
+		var vg := TextureRect.new()
+		vg.texture = _vignette
+		vg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		vg.stretch_mode = TextureRect.STRETCH_SCALE
+		vg.position = Vector2.ZERO
+		vg.size = Vector2(1280, 720)
+		vg.modulate = Color(1, 1, 1, 0.8)
+		vg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(vg)
+
+
+func _frame() -> void:
+	if _ui_frame == null:
+		return
+	var fr := TextureRect.new()
+	fr.texture = _ui_frame
+	fr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fr.stretch_mode = TextureRect.STRETCH_SCALE
+	fr.position = Vector2.ZERO
+	fr.size = Vector2(1280, 720)
+	fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(fr)
+
+
+func _ornament(cx: float, y: float, w: float = 360.0, alpha: float = 0.95, parent: Node = null) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.texture = _ui_divider
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.position = Vector2(cx - w * 0.5, y)
+	tr.size = Vector2(w, 18.0)
+	tr.modulate = Color(1, 1, 1, alpha)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(parent if parent != null else root).add_child(tr)
+	return tr
+
+
+func _crest(x: float, y: float, sz: float, alpha: float = 1.0, parent: Node = null) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.texture = _ui_crest
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.position = Vector2(x, y)
+	tr.size = Vector2(sz, sz)
+	tr.modulate = Color(1, 1, 1, alpha)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(parent if parent != null else root).add_child(tr)
+	return tr
+
+
+func _ui_tint(border: Color) -> Color:
+	var m: float = maxf(border.r, maxf(border.g, border.b))
+	if m <= 0.001:
+		m = 0.001
+	var t := Color(border.r / m, border.g / m, border.b / m, 1.0)
+	var lum: float = border.r * 0.3 + border.g * 0.45 + border.b * 0.25
+	var s: float = 0.58 + 0.46 * clampf(lum, 0.0, 1.0)
+	return Color(t.r * s, t.g * s, t.b * s, 1.0)
 
 
 func _dim(alpha: float = 0.72, col: Color = Color(0.03, 0.025, 0.055, 1.0)) -> void:
@@ -324,14 +451,25 @@ func _dim(alpha: float = 0.72, col: Color = Color(0.03, 0.025, 0.055, 1.0)) -> v
 
 func _panel(x: float, y: float, w: float, h: float, op: float = 0.94, border: Color = COL_BORDER) -> Panel:
 	var p := Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.075, 0.06, 0.11, op)
-	sb.border_color = border
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(6)
-	sb.shadow_color = Color(0, 0, 0, 0.45)
-	sb.shadow_size = 8
-	p.add_theme_stylebox_override("panel", sb)
+	if _ui_panel != null:
+		var sb := StyleBoxTexture.new()
+		sb.texture = _ui_panel
+		sb.texture_margin_left = 30.0
+		sb.texture_margin_right = 30.0
+		sb.texture_margin_top = 30.0
+		sb.texture_margin_bottom = 30.0
+		var tint := _ui_tint(border)
+		sb.modulate_color = Color(tint.r, tint.g, tint.b, clampf(op, 0.12, 1.0))
+		p.add_theme_stylebox_override("panel", sb)
+	else:
+		var sb2 := StyleBoxFlat.new()
+		sb2.bg_color = Color(0.075, 0.06, 0.11, op)
+		sb2.border_color = border
+		sb2.set_border_width_all(2)
+		sb2.set_corner_radius_all(6)
+		sb2.shadow_color = Color(0, 0, 0, 0.45)
+		sb2.shadow_size = 8
+		p.add_theme_stylebox_override("panel", sb2)
 	p.position = Vector2(x, y)
 	p.size = Vector2(w, h)
 	root.add_child(p)
@@ -344,6 +482,10 @@ func _label(text: String, x: float, y: float, w: float, size: int = 16, col: Col
 	l.add_theme_font_override("font", font_bold if bold else font_body)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_shadow_color", Color(0.02, 0.015, 0.02, 0.72))
+	l.add_theme_constant_override("shadow_offset_x", 1)
+	l.add_theme_constant_override("shadow_offset_y", 2)
+	l.add_theme_constant_override("shadow_outline_size", 2)
 	l.horizontal_alignment = align
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if wrap:
@@ -362,8 +504,12 @@ func _logo(text: String, x: float, y: float, w: float, size: int, col: Color, al
 	l.add_theme_font_override("font", font_title)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.08, 0.85))
-	l.add_theme_constant_override("outline_size", 8)
+	l.add_theme_color_override("font_outline_color", Color(0.05, 0.032, 0.035, 0.92))
+	l.add_theme_constant_override("outline_size", 10)
+	l.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.75))
+	l.add_theme_constant_override("shadow_offset_x", 2)
+	l.add_theme_constant_override("shadow_offset_y", 3)
+	l.add_theme_constant_override("shadow_outline_size", 4)
 	l.horizontal_alignment = align
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.size = Vector2(w, float(size) + 16.0)
@@ -381,29 +527,42 @@ func _button(text: String, x: float, y: float, w: float, h: float, cb: Callable,
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_override("font", font_bold)
 	b.add_theme_font_size_override("font_size", size)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.12, 0.1, 0.17, 0.95)
-	sb.border_color = Color(accent.r, accent.g, accent.b, 0.65)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(4)
-	var sbh := sb.duplicate()
-	sbh.bg_color = Color(0.22, 0.17, 0.24, 0.98)
-	sbh.border_color = accent
-	var sbd := sb.duplicate()
-	sbd.bg_color = Color(0.08, 0.075, 0.1, 0.7)
-	sbd.border_color = Color(0.3, 0.28, 0.32, 0.6)
-	var sbp := sb.duplicate()
-	sbp.bg_color = Color(0.32, 0.24, 0.18, 0.98)
-	b.add_theme_stylebox_override("normal", sb)
-	b.add_theme_stylebox_override("hover", sbh)
-	b.add_theme_stylebox_override("pressed", sbp)
-	b.add_theme_stylebox_override("disabled", sbd)
 	b.clip_text = true
-	b.add_theme_color_override("font_color", Color("#f3e9d8"))
-	b.add_theme_color_override("font_hover_color", Color("#fff6e4"))
-	b.add_theme_color_override("font_pressed_color", Color("#ffe2b0"))
-	b.add_theme_color_override("font_disabled_color", Color(0.48, 0.46, 0.48))
+	b.add_theme_color_override("font_color", Color("#f4e8d0"))
+	b.add_theme_color_override("font_hover_color", Color("#fff3d9"))
+	b.add_theme_color_override("font_pressed_color", Color("#ffe0aa"))
+	b.add_theme_color_override("font_disabled_color", Color(0.52, 0.49, 0.47))
+	b.add_theme_color_override("font_outline_color", Color(0.04, 0.028, 0.03, 0.85))
+	b.add_theme_constant_override("outline_size", 2)
 	b.disabled = not enabled
+	var variant: String = "iron"
+	if not enabled:
+		variant = "disabled"
+	elif accent.r > 0.6 and accent.g < 0.52 and accent.b < 0.52:
+		variant = "crimson"
+	elif accent.r > 0.72 and accent.g > 0.48 and accent.b < accent.g * 1.05:
+		variant = "gilded"
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		var st_tex: Texture2D = _btn_tex.get(variant + "_" + state, null)
+		if st_tex != null:
+			var sb := StyleBoxTexture.new()
+			sb.texture = st_tex
+			sb.texture_margin_left = 22.0
+			sb.texture_margin_right = 22.0
+			sb.texture_margin_top = 12.0
+			sb.texture_margin_bottom = 12.0
+			sb.content_margin_left = 10.0
+			sb.content_margin_right = 10.0
+			sb.content_margin_top = 4.0
+			sb.content_margin_bottom = 4.0
+			b.add_theme_stylebox_override(state, sb)
+		else:
+			var sf := StyleBoxFlat.new()
+			sf.bg_color = Color(0.12, 0.1, 0.13, 0.95) if state != "hover" else Color(0.22, 0.17, 0.16, 0.98)
+			sf.border_color = accent
+			sf.set_border_width_all(2)
+			sf.set_corner_radius_all(4)
+			b.add_theme_stylebox_override(state, sf)
 	if cb.is_valid():
 		b.pressed.connect(cb)
 	(parent if parent != null else root).add_child(b)
@@ -416,16 +575,49 @@ func _scroll(x: float, y: float, w: float, h: float) -> VBoxContainer:
 	sc.size = Vector2(w, h)
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.045, 0.038, 0.07, 0.6)
-	sb.border_color = Color(0.35, 0.29, 0.22, 0.5)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(4)
-	sb.content_margin_left = 8.0
-	sb.content_margin_right = 8.0
-	sb.content_margin_top = 8.0
-	sb.content_margin_bottom = 8.0
-	sc.add_theme_stylebox_override("panel", sb)
+	if _ui_row != null:
+		var sbt := StyleBoxTexture.new()
+		sbt.texture = _ui_row
+		sbt.texture_margin_left = 14.0
+		sbt.texture_margin_right = 14.0
+		sbt.texture_margin_top = 14.0
+		sbt.texture_margin_bottom = 14.0
+		sbt.content_margin_left = 10.0
+		sbt.content_margin_right = 10.0
+		sbt.content_margin_top = 10.0
+		sbt.content_margin_bottom = 10.0
+		sbt.modulate_color = Color(0.72, 0.66, 0.58, 0.9)
+		sc.add_theme_stylebox_override("panel", sbt)
+	else:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.045, 0.038, 0.07, 0.6)
+		sb.border_color = Color(0.35, 0.29, 0.22, 0.5)
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(4)
+		sb.content_margin_left = 8.0
+		sb.content_margin_right = 8.0
+		sb.content_margin_top = 8.0
+		sb.content_margin_bottom = 8.0
+		sc.add_theme_stylebox_override("panel", sb)
+	var th := Theme.new()
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.04, 0.032, 0.035, 0.85)
+	track.border_color = Color(0.46, 0.35, 0.22, 0.75)
+	track.set_border_width_all(1)
+	track.content_margin_left = 3.0
+	track.content_margin_right = 3.0
+	th.set_stylebox("scroll", "VScrollBar", track)
+	var grab := StyleBoxFlat.new()
+	grab.bg_color = Color("#93703f")
+	grab.border_color = Color("#dcb26f")
+	grab.set_border_width_all(1)
+	grab.set_corner_radius_all(2)
+	th.set_stylebox("grabber", "VScrollBar", grab)
+	var grab_h := grab.duplicate() as StyleBoxFlat
+	grab_h.bg_color = Color("#c08f4c")
+	th.set_stylebox("grabber_highlight", "VScrollBar", grab_h)
+	th.set_stylebox("grabber_pressed", "VScrollBar", grab_h)
+	sc.theme = th
 	root.add_child(sc)
 	var vb := VBoxContainer.new()
 	vb.custom_minimum_size.x = w - 32.0
@@ -466,16 +658,32 @@ func _hbox(parent: Node, sep: int = 8) -> HBoxContainer:
 
 func _card(parent: Node, col: Color = Color(0.12, 0.1, 0.17, 0.9)) -> PanelContainer:
 	var pc := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = col
-	sb.border_color = Color(col.r + 0.2, col.g + 0.17, col.b + 0.14, 0.55)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(4)
-	sb.content_margin_left = 10.0
-	sb.content_margin_right = 10.0
-	sb.content_margin_top = 6.0
-	sb.content_margin_bottom = 6.0
-	pc.add_theme_stylebox_override("panel", sb)
+	if _ui_row != null:
+		var sb := StyleBoxTexture.new()
+		sb.texture = _ui_row
+		sb.texture_margin_left = 14.0
+		sb.texture_margin_right = 14.0
+		sb.texture_margin_top = 14.0
+		sb.texture_margin_bottom = 14.0
+		sb.content_margin_left = 10.0
+		sb.content_margin_right = 10.0
+		sb.content_margin_top = 6.0
+		sb.content_margin_bottom = 6.0
+		var lum: float = col.r * 0.3 + col.g * 0.5 + col.b * 0.2
+		var active: bool = lum > 0.092
+		sb.modulate_color = Color(0.96, 0.84, 0.66, clampf(col.a, 0.78, 1.0)) if active else Color(0.55, 0.5, 0.47, clampf(col.a, 0.65, 0.9))
+		pc.add_theme_stylebox_override("panel", sb)
+	else:
+		var sb2 := StyleBoxFlat.new()
+		sb2.bg_color = col
+		sb2.border_color = Color(col.r + 0.2, col.g + 0.17, col.b + 0.14, 0.55)
+		sb2.set_border_width_all(1)
+		sb2.set_corner_radius_all(4)
+		sb2.content_margin_left = 10.0
+		sb2.content_margin_right = 10.0
+		sb2.content_margin_top = 6.0
+		sb2.content_margin_bottom = 6.0
+		pc.add_theme_stylebox_override("panel", sb2)
 	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(pc)
 	return pc
@@ -536,50 +744,70 @@ func _weapon_icon(weapon_id: String, x: float, y: float, sz: float, mod: Color =
 # TITLE / INTRO / CREDITS
 # ===========================================================================
 func _build_title() -> void:
-	_bg("res://assets/sprites/bg_title.png", 0.25)
-	# left dark gradient for readability
-	var grad := ColorRect.new()
-	grad.color = Color(0.03, 0.025, 0.06, 0.55)
-	grad.position = Vector2(0, 0)
-	grad.size = Vector2(660, 720)
-	root.add_child(grad)
-	var glow := ColorRect.new()
-	glow.color = Color(0.9, 0.45, 0.18, 0.05)
-	glow.position = Vector2(0, 520)
-	glow.size = Vector2(1280, 200)
-	root.add_child(glow)
-	_logo("ASHENBOUND", 76, 138, 660, 80, Color("#ffe2b0"))
-	_label("THE FLAME REMEMBERS. THE KINGDOM DOES NOT.", 84, 242, 620, 18, Color("#d9b98a"))
-	var line := ColorRect.new()
-	line.color = Color(0.85, 0.65, 0.36, 0.7)
-	line.position = Vector2(84, 278)
-	line.size = Vector2(420, 2)
-	root.add_child(line)
-	_label("A dark-fantasy action roguelite. Rise as the Ashenbound, carve through the ruined kingdom of Elarion, uncover the truth of the Shattering, and decide the fate of the Eternal Flame.", 84, 296, 520, 17, Color(0.86, 0.8, 0.72), false, true, 110.0)
-	# menu panel
+	_bg("res://assets/sprites/bg_title.png", 0.1, Color(0.02, 0.015, 0.025, 1.0))
+	# cinematic fades: warm dark left, soft bottom
+	if _ui_fade_left != null:
+		var fl := TextureRect.new()
+		fl.texture = _ui_fade_left
+		fl.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		fl.stretch_mode = TextureRect.STRETCH_SCALE
+		fl.position = Vector2.ZERO
+		fl.size = Vector2(790, 720)
+		fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(fl)
+	if _ui_fade_bottom != null:
+		var fb := TextureRect.new()
+		fb.texture = _ui_fade_bottom
+		fb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		fb.stretch_mode = TextureRect.STRETCH_SCALE
+		fb.position = Vector2(0, 470)
+		fb.size = Vector2(1280, 250)
+		fb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(fb)
+	var embers := TitleEmbers.new()
+	root.add_child(embers)
+	# emblem + masthead
+	_crest(54, 46, 158, 1.0)
+	var over := _label("ELARION  ·  THE AGE OF EMBERS", 228, 62, 540, 13, Color("#d8ae70"), false)
+	over.add_theme_font_override("font", font_sc)
+	var tsz: int = 68
+	var tw: float = font_title.get_string_size("ASHENBOUND", HORIZONTAL_ALIGNMENT_LEFT, -1, tsz).x
+	if tw > 536.0:
+		tsz = int(floor(68.0 * 536.0 / tw))
+	_logo("ASHENBOUND", 224, 84, 600, tsz, Color("#ffe1a8"))
+	var tag := _label("THE FLAME REMEMBERS. THE KINGDOM DOES NOT.", 230, 168, 540, 15, Color("#f0d199"), false)
+	tag.add_theme_font_override("font", font_sc)
+	_ornament(448, 196, 440, 0.95)
+	_label("A dark-fantasy action roguelite. Rise as the Ashenbound, carve through the ruined kingdom of Elarion, uncover the truth of the Shattering, and decide the fate of the Eternal Flame.", 76, 228, 620, 16, Color("#eadcc5"), false, true, 130.0)
+	# carved menu tablet
 	var created: bool = Profile.created
-	_panel(790, 168, 400, 396 if created else 360, 0.88)
-	_label("THE LAST HEARTH", 814, 186, 360, 14, Color("#c9a875"), true)
-	var y: float = 268.0
+	var ph: float = 424.0 if created else 352.0
+	_panel(812, 140, 376, ph, 0.94)
+	_label("THE LAST HEARTH", 824, 158, 352, 17, Color("#ffe2b0"), true, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
+	_ornament(1000, 186, 270, 0.9)
+	var y: float = 240.0
 	if created:
-		_label("Souls %d   •   Essences %d   •   Guardians %d / %d" % [Profile.souls, Profile.essences, Profile.bosses_defeated.size(), DB.BOSSES.size()], 814, 232, 360, 13, Color(0.75, 0.7, 0.63), false)
-		_button("CONTINUE", 814, y, 352, 46, func(): main.on_title_continue(), true, COL_GOLD, null, 19)
-		y += 56.0
-		_button("NEW PILGRIMAGE", 814, y, 352, 46, func(): set_screen("confirm_new"), true, COL_ACCENT)
-		y += 56.0
+		var st := _label("SOULS %d  ◆  ESSENCES %d  ◆  GUARDIANS %d/%d" % [Profile.souls, Profile.essences, Profile.bosses_defeated.size(), DB.BOSSES.size()], 824, 211, 352, 11, Color("#e2cda8"), false, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
+		st.add_theme_font_override("font", font_sc)
+		_button("CONTINUE", 834, y, 332, 46, func(): main.on_title_continue(), true, COL_GOLD, null, 18)
+		y += 54.0
+		_button("NEW PILGRIMAGE", 834, y, 332, 44, func(): set_screen("confirm_new"), true, COL_ACCENT, null, 15)
+		y += 52.0
 	else:
-		_label("No ember burns yet. Begin your first pilgrimage.", 814, 228, 352, 14, Color(0.75, 0.7, 0.63), false, true, 40.0)
-		_button("BEGIN THE PILGRIMAGE", 814, y, 352, 48, func(): main.on_new_profile_confirmed(), true, COL_GOLD, null, 19)
-		y += 58.0
-	_button("SETTINGS", 814, y, 352, 44, func(): open_settings("title"))
-	y += 52.0
-	_button("CREDITS", 814, y, 352, 44, func(): set_screen("credits"))
-	y += 52.0
-	_button("QUIT", 814, y, 352, 44, func(): main.quit_game())
-	# footer
-	_label("WASD move  •  Space jump  •  Shift roll / air dash  •  J attack  •  K heavy  •  L parry  •  R special  •  T ultimate", 40, 688, 1100, 13, Color(0.7, 0.66, 0.6), false)
-	if created and Profile.quest_knight == 1:
-		_label("Ser Carrow's banner still waits in the ruins.", 814, 582, 360, 13, Color(0.9, 0.8, 0.62), false, true, 24.0)
+		_label("No ember burns yet. Begin your first pilgrimage.", 834, 210, 332, 14, Color("#c9b594"), false, true, 44.0, HORIZONTAL_ALIGNMENT_CENTER)
+		_button("BEGIN THE PILGRIMAGE", 834, 258, 332, 48, func(): main.on_new_profile_confirmed(), true, COL_GOLD, null, 18)
+		y = 318.0
+	_button("SETTINGS", 834, y, 332, 42, func(): open_settings("title"), true, COL_ACCENT, null, 14)
+	y += 50.0
+	_button("CREDITS", 834, y, 332, 42, func(): set_screen("credits"), true, COL_ACCENT, null, 14)
+	y += 50.0
+	_button("QUIT", 834, y, 332, 42, func(): main.quit_game(), true, COL_ACCENT, null, 14)
+	if created:
+		var note := "Ser Carrow's banner still waits in the ruins." if Profile.quest_knight == 1 else "The Hearth keeps every lesson the dark takes from you."
+		var nl := _label(note, 824, 522, 352, 12, Color("#c2ab86"), false, true, 34.0, HORIZONTAL_ALIGNMENT_CENTER)
+		nl.add_theme_font_override("font", font_sc)
+	var foot := _label("WASD move  •  Space jump  •  Shift roll / air dash  •  J attack  •  K heavy  •  L parry  •  R special  •  T ultimate", 0, 688, 1280, 12, Color("#d3bf9f"), false, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
+	foot.add_theme_font_override("font", font_sc)
 
 
 func _build_confirm_new() -> void:
@@ -594,9 +822,10 @@ func _build_confirm_new() -> void:
 func _build_credits() -> void:
 	_dim(0.9)
 	_panel(260, 80, 760, 560)
-	_label("ASHENBOUND", 300, 110, 680, 38, Color("#ffe2b0"), true)
-	_label("An original dark-fantasy action roguelite built in Godot 4.", 300, 168, 680, 15, Color(0.8, 0.76, 0.7))
-	_label("World, lore, characters, weapons, enemies and music are original works created for this game.", 300, 200, 680, 15, COL_TEXT, false, true, 60.0)
+	_logo("ASHENBOUND", 300, 102, 680, 38, Color("#ffe1a8"))
+	_ornament(640, 152, 360, 0.9)
+	_label("An original dark-fantasy action roguelite built in Godot 4.", 300, 178, 680, 15, Color(0.82, 0.78, 0.72))
+	_label("World, lore, characters, weapons, enemies and music are original works created for this game.", 300, 204, 680, 15, COL_TEXT, false, true, 44.0)
 	_label("— The Sanctuary —", 300, 268, 680, 17, Color("#ffd36b"), true)
 	_label("Orla, the Blacksmith   •   The Archivist   •   Vesper, the Merchant\nMorgrave, the Bonekeeper   •   Ser Carrow, the Lost Knight   •   The Flame Child", 300, 298, 680, 15, COL_TEXT, false, true, 60.0)
 	_label("— The Guardians —", 300, 366, 680, 17, Color("#ffd36b"), true)
@@ -609,8 +838,9 @@ func _build_credits() -> void:
 func _build_intro() -> void:
 	_bg("res://assets/sprites/bg_sanctuary.png", 0.62)
 	_panel(240, 104, 800, 512, 0.9)
-	_label("THE EMBER WAKES", 280, 132, 720, 36, Color("#ffe2b0"), true, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
-	_label("Elarion is dying.\n\nWhen the Eternal Flame shattered, the dead rose, the land curdled, and the last guardians forgot their oaths. You are the Ashenbound — a soldier pulled back from the dark by a coal that still burns inside your chest, carrying no memories and one stubborn refusal: not to go out.\n\nThe Sanctuary is the last safe hearth. Six survivors keep it. Beyond its waygate lie seven ruined regions, ten guardians, and the truth of what the Flame really is.\n\nEvery death returns you here. The world reshuffles. The flame keeps burning.", 310, 194, 660, 17, COL_TEXT, false, true, 326.0)
+	_logo("THE EMBER WAKES", 280, 122, 720, 34, Color("#ffe1a8"), HORIZONTAL_ALIGNMENT_CENTER)
+	_ornament(640, 168, 400, 0.88)
+	_label("Elarion is dying.\n\nWhen the Eternal Flame shattered, the dead rose, the land curdled, and the last guardians forgot their oaths. You are the Ashenbound — a soldier pulled back from the dark by a coal that still burns inside your chest, carrying no memories and one stubborn refusal: not to go out.\n\nThe Sanctuary is the last safe hearth. Six survivors keep it. Beyond its waygate lie seven ruined regions, ten guardians, and the truth of what the Flame really is.\n\nEvery death returns you here. The world reshuffles. The flame keeps burning.", 310, 198, 660, 16, COL_TEXT, false, true, 314.0)
 	_button("Wake in the Sanctuary", 460, 544, 360, 46, func(): main.on_intro_done(), true, COL_GOLD, null, 18)
 
 
@@ -620,7 +850,7 @@ func _build_intro() -> void:
 func _build_settings() -> void:
 	_dim(0.88)
 	_panel(150, 44, 980, 632)
-	_label("SETTINGS", 190, 66, 500, 30, Color("#ffe2b0"), true)
+	_logo("SETTINGS", 190, 54, 500, 29, Color("#ffe1a8"))
 	_label("Graphics: %s. Changes apply immediately and are saved." % Cfg.graphics.capitalize(), 520, 80, 560, 13, Color(0.7, 0.66, 0.6), false, false, -1, HORIZONTAL_ALIGNMENT_RIGHT)
 	var y: float = 118.0
 	var rowh: float = 42.0
@@ -688,6 +918,37 @@ func _cycle_fps(dir: int) -> void:
 	_rebuild()
 
 
+func _slider_theme() -> Theme:
+	var th := Theme.new()
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.045, 0.036, 0.04, 0.96)
+	track.border_color = Color(0.52, 0.39, 0.24, 0.85)
+	track.set_border_width_all(1)
+	track.set_corner_radius_all(2)
+	track.content_margin_top = 4.0
+	track.content_margin_bottom = 4.0
+	th.set_stylebox("slider", "HSlider", track)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("#9c5f30")
+	fill.border_color = Color("#dcae68")
+	fill.set_border_width_all(1)
+	fill.set_corner_radius_all(2)
+	th.set_stylebox("grabber_area", "HSlider", fill)
+	th.set_stylebox("grabber_area_highlight", "HSlider", fill)
+	var img := Image.create(18, 18, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for yy in range(18):
+		for xx in range(18):
+			var d: int = abs(xx - 8) + abs(yy - 8)
+			if d <= 7:
+				var c := Color("#f8d997") if d <= 3 else (Color("#d19c54") if d <= 5 else Color("#4b2f1f"))
+				img.set_pixel(xx, yy, c)
+	var tex := ImageTexture.create_from_image(img)
+	th.set_icon("grabber", "HSlider", tex)
+	th.set_icon("grabber_highlight", "HSlider", tex)
+	return th
+
+
 func _volume_row(label_text: String, x: float, y: float, key: String, value: float) -> void:
 	_label(label_text, x, y, 120, 15, COL_TEXT)
 	var val_lbl := Label.new()
@@ -707,6 +968,7 @@ func _volume_row(label_text: String, x: float, y: float, key: String, value: flo
 	sl.position = Vector2(x, y + 24)
 	sl.size = Vector2(270, 20)
 	sl.focus_mode = Control.FOCUS_NONE
+	sl.theme = _slider_theme()
 	sl.value_changed.connect(func(v: float):
 		Cfg.set_setting(key, v)
 		val_lbl.text = "%d%%" % int(round(v * 100.0))
@@ -731,8 +993,8 @@ func open_settings(prev: String = "title") -> void:
 # ===========================================================================
 func _build_region_select() -> void:
 	_bg("res://assets/sprites/bg_sanctuary.png", 0.72)
-	_label("THE WAYGATE", 44, 18, 700, 30, Color("#ffe2b0"), true)
-	_label("Choose where the Ashenbound walks next. Each region's guardian seals the one beyond it.", 46, 62, 1100, 13, Color(0.8, 0.76, 0.68), false)
+	_logo("THE WAYGATE", 92, 16, 760, 28, Color("#ffe1a8"))
+	_label("Choose where the Ashenbound walks next. Each region's guardian seals the one beyond it.", 94, 54, 1050, 12, Color("#d6c4a5"), false)
 	var infos: Array = data.get("regions", [])
 	var idx: int = 0
 	for info in infos:
@@ -742,7 +1004,8 @@ func _build_region_select() -> void:
 		var y: float = 80.0 + row * 176.0
 		var locked: bool = bool(info.locked)
 		var r: Dictionary = DB.region(str(info.id))
-		_panel(x, y, 392, 172, 0.92, Color(0.55, 0.45, 0.3) if not locked else Color(0.32, 0.3, 0.34))
+		var rcol: Color = Color("#ff8b3a") if str(info.id) == "cinderheart" else Color(r.color.r, r.color.g, r.color.b)
+		_panel(x, y, 392, 172, 0.94, rcol if not locked else Color(0.32, 0.3, 0.34))
 		_label(str(info.name), x + 14, y + 6, 270, 18, Color("#ffe6b8") if not locked else Color(0.55, 0.52, 0.5), true, true, 30.0)
 		var status: String = "Locked" if locked else ("Cleared" if bool(info.get("cleared", false)) else "Open")
 		_label(status, x + 286, y + 10, 94, 12, COL_GREEN if status == "Cleared" else (COL_GOLD if status == "Open" else COL_RED), true, false, -1, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -759,8 +1022,8 @@ func _build_region_select() -> void:
 			var rid: String = str(info.id)
 			_button("TRAVEL", x + 270, y + 122, 108, 32, func(): main.travel_to_region(rid), true, COL_GOLD, null, 13)
 		idx += 1
-	_button("Return to the Sanctuary", 42, 650, 260, 36, func(): _close_modal("region_select"))
-	_label("Souls: %d   •   Essences: %d   •   Lore: %d / %d" % [Profile.souls, Profile.essences, Profile.lore_found.size(), DB.LORE_ORDER.size()], 900, 660, 340, 13, COL_GOLD, true, false, -1, HORIZONTAL_ALIGNMENT_RIGHT)
+	_button("Return to the Sanctuary", 96, 644, 270, 38, func(): _close_modal("region_select"))
+	_label("Souls %d   ◆   Essences %d   ◆   Lore %d / %d" % [Profile.souls, Profile.essences, Profile.lore_found.size(), DB.LORE_ORDER.size()], 810, 652, 370, 13, Color("#eccb8e"), true, false, -1, HORIZONTAL_ALIGNMENT_RIGHT)
 
 # ===========================================================================
 # NPC DIALOG
@@ -831,7 +1094,8 @@ func _build_npc() -> void:
 	_button("Leave", 68, 590, 302, 42, func(): _close_modal("npc"))
 	# right content
 	_panel(412, 60, 824, 600, 0.95)
-	_label("Souls: %d     Essences: %d" % [Profile.souls, Profile.essences], 438, 76, 360, 14, COL_GOLD, true)
+	var res_lbl := _label("SOULS  %d   ◆   ESSENCES  %d" % [Profile.souls, Profile.essences], 438, 76, 360, 11, Color("#e8c88c"), false)
+	res_lbl.add_theme_font_override("font", font_sc)
 	if id == "carrow" or id == "flame_child":
 		_build_knight_or_flame(id, in_field)
 		return
@@ -1299,7 +1563,7 @@ func _refresh_shop_modal() -> void:
 # ===========================================================================
 func _build_inventory() -> void:
 	_dim(0.84)
-	_label("INVENTORY & CHARACTER", 50, 26, 600, 30, Color("#ffe2b0"), true)
+	_logo("INVENTORY & CHARACTER", 92, 18, 700, 25, Color("#ffe1a8"))
 	_label("Souls %d   •   Essences %d" % [Profile.souls, Profile.essences], 800, 34, 420, 15, COL_GOLD, true, false, -1, HORIZONTAL_ALIGNMENT_RIGHT)
 	# left column: character
 	_panel(40, 76, 400, 606, 0.95)
@@ -1472,7 +1736,7 @@ func _temper_slot(slot: int) -> void:
 func _build_map() -> void:
 	_dim(0.86)
 	var md: Dictionary = data.get("map", {})
-	_label("MAP", 50, 24, 300, 30, Color("#ffe2b0"), true)
+	_logo("THE ATLAS OF ELARION", 92, 18, 720, 25, Color("#ffe1a8"))
 	# count explored
 	var ex: int = 0
 	for s in md.get("sections", []):
@@ -1542,7 +1806,7 @@ func _fast_travel(cp_idx: int) -> void:
 # ===========================================================================
 func _build_quests() -> void:
 	_dim(0.86)
-	_label("QUEST LOG & RECORDS", 50, 20, 700, 30, Color("#ffe2b0"), true)
+	_logo("QUEST LOG & RECORDS", 92, 16, 720, 25, Color("#ffe1a8"))
 	_panel(40, 70, 590, 592, 0.94)
 	_panel(650, 70, 590, 592, 0.94)
 	# left: quests & progression
@@ -1621,7 +1885,8 @@ func open_pause() -> void:
 func _build_pause() -> void:
 	_dim(0.8)
 	_panel(430, 100, 420, 510, 0.96)
-	_label("PAUSED", 460, 122, 360, 30, Color("#ffe2b0"), true, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
+	_logo("PAUSED", 460, 112, 360, 28, Color("#ffe1a8"), HORIZONTAL_ALIGNMENT_CENTER)
+	_ornament(640, 154, 250, 0.85)
 	var in_region: bool = bool(Profile.run.get("in_region", false))
 	var y: float = 186.0
 	_button("RESUME", 470, y, 340, 44, func(): _close_modal("pause"), true, COL_GOLD, null, 17)
@@ -1841,8 +2106,9 @@ func open_ending_choice(options: Array) -> void:
 
 func _build_ending_choice() -> void:
 	_dim(0.82)
-	_label("THE ETERNAL FLAME", 0, 46, 1280, 38, Color("#ffe2b0"), true, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
-	_label("The flame waits in the brazier, older than the kingdom and very tired. You carry all seven pages of the truth: the Flame is a cycle that spends lives to hold death back, and breaks when the vessel empties. What happens next is yours to decide.", 240, 100, 800, 15, Color(0.85, 0.81, 0.75), false, true, 68.0, HORIZONTAL_ALIGNMENT_CENTER)
+	_logo("THE ETERNAL FLAME", 0, 34, 1280, 34, Color("#ffe1a8"), HORIZONTAL_ALIGNMENT_CENTER)
+	_ornament(640, 80, 360, 0.9)
+	_label("The flame waits in the brazier, older than the kingdom and very tired. You carry all seven pages of the truth: the Flame is a cycle that spends lives to hold death back, and breaks when the vessel empties. What happens next is yours to decide.", 240, 104, 800, 15, Color(0.86, 0.82, 0.76), false, true, 68.0, HORIZONTAL_ALIGNMENT_CENTER)
 	var options: Array = data.get("options", [])
 	var n: int = options.size()
 	var card_w: float = 290.0
@@ -1892,8 +2158,9 @@ func _build_reward() -> void:
 	var inst: Dictionary = rw.get("weapon", {})
 	var w: Dictionary = DB.weapon(str(inst.get("base", "rustfang")))
 	var r: Dictionary = DB.rarity_by_index(int(inst.get("rarity", 0)))
-	_label("GUARDIAN FELLED", 0, 32, 1280, 16, Color("#c9a875"), true, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
-	_label("%s  —  %s" % [str(rw.get("boss_name", "")), str(rw.get("title", ""))], 0, 56, 1280, 30, Color("#ffe2b0"), true, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
+	var gf := _label("GUARDIAN FELLED", 0, 24, 1280, 12, Color("#c9a875"), false, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
+	gf.add_theme_font_override("font", font_sc)
+	_logo("%s  —  %s" % [str(rw.get("boss_name", "")), str(rw.get("title", ""))], 0, 46, 1280, 26, Color("#ffe1a8"), HORIZONTAL_ALIGNMENT_CENTER)
 	if bool(rw.get("first", false)):
 		_label("FIRST CLEAR", 590, 98, 100, 13, COL_GOLD, true, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
 	# weapon card
@@ -1963,7 +2230,7 @@ func open_death(summary: Dictionary) -> void:
 func _build_death() -> void:
 	_dim(0.84, Color(0.05, 0.012, 0.02, 1.0))
 	var s: Dictionary = data.get("summary", {})
-	_label("THE FLAME REMEMBERS", 0, 86, 1280, 44, Color("#ffb0a0"), true, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
+	_logo("THE FLAME REMEMBERS", 0, 78, 1280, 40, Color("#ffb0a0"), HORIZONTAL_ALIGNMENT_CENTER)
 	_label("You fall in %s. The coal in your chest refuses to go out — you wake again in the Sanctuary." % str(s.get("region", "Elarion")), 300, 152, 680, 17, Color(0.86, 0.8, 0.76), false, true, 54.0, HORIZONTAL_ALIGNMENT_CENTER)
 	_panel(410, 232, 460, 292, 0.95, Color(0.7, 0.32, 0.3, 0.7))
 	var y: float = 256.0
@@ -2001,9 +2268,9 @@ func _build_ending() -> void:
 	var e: Dictionary = DB.ENDINGS[eid]
 	var col: Color = e.color
 	_panel(200, 50, 880, 620, 0.9, Color(col.r, col.g, col.b, 0.8))
-	_label(str(e.title), 230, 80, 820, 32, col, true, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
-	_label(str(e.subtitle), 230, 126, 820, 17, Color(0.85, 0.8, 0.74), false, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
-	_sep_line(380, 162, 520)
+	_logo(str(e.title), 230, 72, 820, 30, col, HORIZONTAL_ALIGNMENT_CENTER)
+	_label(str(e.subtitle), 230, 122, 820, 16, Color(0.85, 0.8, 0.74), false, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
+	_ornament(640, 150, 460, 0.85)
 	_label(str(e.text), 250, 184, 780, 16, Color(0.92, 0.88, 0.82), false, true, 330.0)
 	var meta: Dictionary = data.get("meta", {})
 	var note: String = ""

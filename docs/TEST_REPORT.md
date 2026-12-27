@@ -10,7 +10,7 @@ Command:
 godot --headless --path . -- --smoke
 ```
 
-**Latest result: `=== RESULT: 1536 passed, 0 failed ===`, exit code 0, zero script errors.** (Passed-check count can vary by a few between runs because loot rolls, shop offers and modifier rolls are random.)
+**Latest result: `=== RESULT: 1535 passed, 0 failed ===`, exit code 0, zero script errors.** (Passed-check count can vary by a few between runs because loot rolls, shop offers and modifier rolls are random.)
 
 The suite boots the real game (autoloads, main scene, real levels, real UI) and drives systems directly and through simulated input:
 
@@ -37,7 +37,14 @@ DISPLAY=:0 godot --path . -- --tour     # writes 42 PNGs to /tmp/ashshots/
 
 **Latest result: exit code 0, zero script errors, 42 screenshots captured** covering: title, settings, credits, intro, Sanctuary walk, inventory, world map, region map, quest log, Orla (forge/temper), Archivist bestiary, Vesper shop, Morgrave upgrades, Carrow, Flame Child, region select, Fallen Kingdom combat (light/heavy/special), loot modal, boon modal, boss intro/fight/reward, the glowing shining door at the end of the level with its `[E]` prompt, the matching glowing shining door in the Sanctuary, Hollow Mines, Gloomroot Warrens, Cursed Forest, Sunken Cathedral, Frostveil Depths, Ashen Citadel, Cinderheart, the tucked ground roll, heart chamber, ending choice, death screen, truth ending, pause. The tour now enters both doors with the **E** key (no teleport trigger).
 
-Selected screenshots are stored in `docs/screenshots/` (37 optimized JPGs). All were inspected for layout issues; the following bugs were found during the tour and fixed before this report:
+Selected screenshots are stored in `docs/screenshots/` (37 optimized JPGs), all refreshed after the epic UI overhaul (pixel-art iron/gold frames, gilded buttons, crest, ornamental dividers, screen frame, themed sliders/scrollbars, redesign of the title, region select, NPC/inventory/map/quests/pause/reward/death/ending screens and HUD). UI-pass bugs found and fixed during the tour:
+- `SpectralSC-SemiBold.ttf` was truncated on disk and silently rendered no glyphs; switched small-caps labels to the valid `Spectral-SemiBold.ttf`.
+- Full-screen headings collided with the new frame's corner filigree; moved headings/buttons into the frame safe area.
+- HUD leaked behind full-screen NPC and ending-choice panels; both are now HUD-hidden full-screen screens with the filigree frame.
+- Default grey HSliders/scrollbars clashed with the kit; replaced with carved gold sliders and scrollbars.
+- Title stats/footer labels were too small and tagline was cramped under the wordmark.
+
+Earlier tour fixes (preserved):
 
 - Wrapped labels not wrapping when `position` was set before `size` (intro, ending, credits, ending-choice excerpts, NPC dialogue).
 - HUD center-aligned text offset off-screen (boss name/title, phase banner, section title).
