@@ -12,14 +12,18 @@ const THEMES := {
 	"flame_devourer": Color("#ff5a2a"),
 	"forgotten_king": Color("#b18cff"),
 	"shattered_soul": Color("#bfe9ff"),
+	"gloomroot_matriarch": Color("#9be07a"),
+	"rimewrought_colossus": Color("#9fe6ff"),
 }
 const BOSS_SCALE := {
 	"iron_regent": 1.5, "buried_titan": 1.8, "hollow_stag": 1.56, "silent_saint": 1.5,
 	"eternal_warden": 1.66, "flame_devourer": 1.7, "forgotten_king": 1.52, "shattered_soul": 1.56,
+	"gloomroot_matriarch": 1.58, "rimewrought_colossus": 1.82,
 }
 const IDLE_SPEED := {
 	"iron_regent": 92.0, "buried_titan": 50.0, "hollow_stag": 112.0, "silent_saint": 66.0,
 	"eternal_warden": 98.0, "flame_devourer": 108.0, "forgotten_king": 102.0, "shattered_soul": 110.0,
+	"gloomroot_matriarch": 108.0, "rimewrought_colossus": 54.0,
 }
 const PHASE_POOLS := {
 	"iron_regent": [
@@ -62,6 +66,7 @@ var level = null
 var main = null
 var data: Dictionary = {}
 var boss_id: String = "iron_regent"
+var ai_id: String = "iron_regent"
 var boss_name: String = ""
 var title_text: String = ""
 var sprite_index: int = 0
@@ -161,6 +166,7 @@ var statuses: Dictionary = {}
 
 func setup(id: String, lvl, pos: Vector2, opts: Dictionary = {}) -> void:
 	boss_id = id
+	ai_id = str(DB.boss(id).get("ai", id))
 	level = lvl
 	data = DB.boss(id)
 	boss_name = str(data.name)
@@ -168,13 +174,13 @@ func setup(id: String, lvl, pos: Vector2, opts: Dictionary = {}) -> void:
 	sprite_index = int(data.sprite)
 	phase_thresholds = data.get("phases", [0.5])
 	phase_index = 0
-	scale_f = float(BOSS_SCALE.get(id, 1.55))
+	scale_f = float(BOSS_SCALE.get(id, BOSS_SCALE.get(ai_id, 1.55)))
 	hurt_radius = 25.0 * scale_f
 	hurt_height = 60.0 * scale_f
 	max_hp = float(data.hp)
 	hp = max_hp
 	damage = float(data.dmg)
-	_theme = THEMES.get(id, Color("#c9d3e6"))
+	_theme = THEMES.get(id, THEMES.get(ai_id, Color("#c9d3e6")))
 	_swing_color = Color("#ff5a4a")
 	global_position = pos
 	home_pos_fix()
@@ -500,7 +506,7 @@ func _end_transition() -> void:
 	state = "idle"
 	attack_cd = 0.35
 	phase_flash_timer = 2.0
-	if boss_id == "eternal_warden":
+	if ai_id == "eternal_warden":
 		_forced_pattern = "overhead_cleave"
 
 
@@ -517,7 +523,7 @@ func _tick_idle(delta: float) -> void:
 			attack_cd = 0.45
 		return
 	var ideal_gap: float = 150.0
-	var spd: float = float(IDLE_SPEED.get(boss_id, 90.0)) * (1.0 + 0.14 * phase_index) * _slow_factor()
+	var spd: float = float(IDLE_SPEED.get(boss_id, IDLE_SPEED.get(ai_id, 90.0))) * (1.0 + 0.14 * phase_index) * _slow_factor()
 	if absf(dx) > ideal_gap:
 		global_position.x += sign(dx) * spd * delta
 	attack_cd -= delta * _slow_factor()
@@ -530,7 +536,7 @@ func _pick_pattern() -> String:
 		var fp: String = _forced_pattern
 		_forced_pattern = ""
 		return fp
-	var pools: Array = PHASE_POOLS.get(boss_id, [["sweep"]])
+	var pools: Array = PHASE_POOLS.get(ai_id, PHASE_POOLS.get(boss_id, [["sweep"]]))
 	var pool: Array = pools[mini(phase_index, pools.size() - 1)]
 	if pool.size() > 1 and last_pattern != "":
 		for attempt in range(4):
@@ -663,12 +669,12 @@ func _start_pattern(pid: String) -> void:
 			_end_expose_label = "WINDED!"
 		"slam":
 			_pat_total = 2
-			_slam_radius = 118.0 if boss_id != "buried_titan" else 132.0
+			_slam_radius = 118.0 if ai_id != "buried_titan" else 132.0
 			_end_recover = 0.72
-			if boss_id == "buried_titan":
+			if ai_id == "buried_titan":
 				_end_expose = 2.8
 				_end_expose_label = "CORE EXPOSED!"
-			elif boss_id == "flame_devourer":
+			elif ai_id == "flame_devourer":
 				_end_recover = 0.85
 		"debris_rain", "meteor_rain":
 			_pat_total = 2
@@ -676,32 +682,32 @@ func _start_pattern(pid: String) -> void:
 			if pid == "meteor_rain":
 				_rain_count += 2
 				_rain_radius = 62.0
-			if boss_id == "hollow_stag":
+			if ai_id == "hollow_stag":
 				_rain_color = Color("#a4e85a")
 				_rain_element = "poison"
 				_rain_radius = 50.0
-			elif boss_id == "buried_titan":
+			elif ai_id == "buried_titan":
 				_rain_color = Color("#9be9ff")
 				_rain_element = "ice"
-			elif boss_id == "silent_saint":
+			elif ai_id == "silent_saint":
 				_rain_color = Color("#ffe7a8")
 				_rain_element = "holy"
-			elif boss_id == "forgotten_king":
+			elif ai_id == "forgotten_king":
 				_rain_color = Color("#b18cff")
 				_rain_element = "void"
-			elif boss_id == "shattered_soul":
+			elif ai_id == "shattered_soul":
 				_rain_color = Color("#bfe9ff")
 				_rain_element = "holy"
-			elif boss_id in ["eternal_warden", "flame_devourer", "iron_regent"]:
-				_rain_color = Color("#ff8b3a") if boss_id != "iron_regent" else Color("#c9d3e6")
-				_rain_element = "fire" if boss_id != "iron_regent" else "physical"
+			elif ai_id in ["eternal_warden", "flame_devourer", "iron_regent"]:
+				_rain_color = Color("#ff8b3a") if ai_id != "iron_regent" else Color("#c9d3e6")
+				_rain_element = "fire" if ai_id != "iron_regent" else "physical"
 			_end_recover = 0.65
 		"ring_burst":
 			_pat_total = 2
 			_cast_mode = "ring"
 			_cast_count = 12 + 2 * phase_index
 			_cast_speed = 300.0 + 30.0 * phase_index
-			_cast_volleys = 2 if phase_index > 0 or boss_id in ["silent_saint", "shattered_soul"] else 1
+			_cast_volleys = 2 if phase_index > 0 or ai_id in ["silent_saint", "shattered_soul"] else 1
 			_cast_kind = "orb"
 			_atk_interval = 0.42
 			_setup_cast_theme()
@@ -775,7 +781,7 @@ func _start_pattern(pid: String) -> void:
 				_beam_dmg = 1.1
 				_beam_color = Color("#7fe6ff")
 			else:
-				_beam_color = Color("#ffe7a8") if boss_id != "shattered_soul" else Color("#bfe9ff")
+				_beam_color = Color("#ffe7a8") if ai_id != "shattered_soul" else Color("#bfe9ff")
 			_end_recover = 0.68
 		"fire_breath":
 			_pat_total = 2
@@ -821,6 +827,10 @@ func _setup_cast_theme() -> void:
 			_cast_color = Color("#b18cff"); _cast_element = "void"; _cast_kind = "dark_orb"
 		"shattered_soul":
 			_cast_color = Color("#cfe9ff"); _cast_element = "holy"; _cast_kind = "orb"
+		"gloomroot_matriarch":
+			_cast_color = Color("#b6f27a"); _cast_element = "poison"; _cast_kind = "thorn"
+		"rimewrought_colossus":
+			_cast_color = Color("#a8e4ff"); _cast_element = "ice"; _cast_kind = "shard"
 
 
 func _setup_pat_step() -> void:
@@ -892,7 +902,7 @@ func _setup_pat_step() -> void:
 				for s in [-1, 1]:
 					var wx: float = global_position.x + float(s) * (hurt_radius + 10.0)
 					level.spawn_projectile({"kind": "wave", "team": "enemy", "pos": Vector2(wx, floor_y - 16.0), "dir": Vector2(float(s), 0.0), "speed": 410.0, "damage": damage * 0.78, "radius": 20.0, "ttl": 2.2, "pierce": 99, "color": _rain_color, "source_enemy": self, "parryable": true, "element": "physical", "knockback": 170.0, "heavy": true})
-				if phase_index > 0 and boss_id in ["flame_devourer", "eternal_warden"]:
+				if phase_index > 0 and ai_id in ["flame_devourer", "eternal_warden"]:
 					for i in range(4):
 						var ang: float = -PI * 0.5 + (float(i) - 1.5) * 0.35
 						_fire_shot("fire_orb", _slam_target + Vector2(0.0, -20.0), Vector2.RIGHT.rotated(ang), 300.0, 0.7, 10.0, Color("#ff7a32"), "fire")
@@ -943,7 +953,7 @@ func _setup_pat_step() -> void:
 					var al: float = arena.position.x + 12.0
 					var ar: float = arena.end.x - 12.0
 					_beams.append({"a": Vector2(al, lane_y), "b": Vector2(ar, lane_y)})
-					if phase_index > 0 or boss_id == "shattered_soul":
+					if phase_index > 0 or ai_id == "shattered_soul":
 						_beams.append({"a": Vector2(al, lane_y - 88.0), "b": Vector2(ar, lane_y - 88.0)})
 				for bm in _beams:
 					_beam_hits.append(false)
@@ -995,7 +1005,7 @@ func _setup_pat_step() -> void:
 				level.fx.slash(c4, facing, -_swing_arc * 0.5, _swing_arc * 0.5, _swing_radius, _theme, 0.24, "arc", 11.0)
 				level.add_camera_shake(4.0)
 				Sfx.play_var("atk_duskrend", 0.72, 0.86, -2.0)
-				_hit_player_arc(_swing_radius, _swing_arc, _swing_dmg, {"parryable": true, "heavy": true, "element": "void" if boss_id == "forgotten_king" else "physical", "kind": "slash"})
+				_hit_player_arc(_swing_radius, _swing_arc, _swing_dmg, {"parryable": true, "heavy": true, "element": "void" if ai_id == "forgotten_king" else "physical", "kind": "slash"})
 				if _pat_step + 1 >= _pat_total:
 					# last strike done; schedule recovery after this step
 					pass
@@ -1274,6 +1284,8 @@ func _summon_adds() -> void:
 		"flame_devourer": adds = ["flame_golem", "flame_mage"]
 		"forgotten_king": adds = ["fallen_soldier", "void_assassin"]
 		"shattered_soul": adds = ["void_assassin", "phantom_wolf"]
+		"gloomroot_matriarch": adds = ["thorn_stalker", "cave_crawler"]
+		"rimewrought_colossus": adds = ["crystal_spider", "drowned_knight"]
 	if adds.is_empty():
 		return
 	# prune dead references

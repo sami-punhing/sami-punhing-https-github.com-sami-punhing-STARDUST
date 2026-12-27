@@ -114,6 +114,7 @@ func _draw() -> void:
 	_draw_souls(player)
 	_draw_minimap()
 	_draw_quest_tracker()
+	_draw_fever()
 	_draw_boss()
 	_draw_prompt(player)
 	_draw_section_title()
@@ -479,10 +480,36 @@ func _draw_hints(player) -> void:
 	if _loc_t > 0.0:
 		return
 	var y: float = 704.0
-	var hint: String = "[I] Inventory   [M] Map   [Tab] Quests   [Esc] Pause"
+	var hint: String = "[I] Inventory   [M] Map   [Tab] Quests   [Esc] Pause   [Shift] Roll / Air Dash"
 	if player != null and player.state == 3:
 		hint = "W/S climb   Space jump off"
 	_text(Vector2(24, y), hint, 12, Color(0.72, 0.68, 0.62, 0.7), false)
+
+
+func _draw_fever() -> void:
+	if level == null or not is_instance_valid(level):
+		return
+	var f: int = int(level.fever)
+	var best: int = maxi(int(level.fever_best), int(Profile.stats.get("best_fever", 0)))
+	if f < 1 and best < 1:
+		return
+	var x: float = 1006.0
+	var y: float = 210.0
+	var w: float = 250.0
+	var h: float = 38.0
+	var t: float = clampf(float(level.fever_timer) / maxf(level.fever_window_seconds(), 0.01), 0.0, 1.0)
+	var flash: float = clampf(float(level.fever_flash), 0.0, 1.0)
+	var col: Color = Color("#ffd15c") if f < 15 else Color("#9eeeff")
+	_panel(Rect2(x, y, w, h), 0.6 + 0.18 * flash, Color(col.r, col.g, col.b, 0.45 + 0.45 * flash))
+	if f >= 1:
+		_text(Vector2(x + 10, y + 15), "EMBER FEVER", 11, Color("#ffe3a6"), true)
+		_text(Vector2(x + w - 10, y + 18), "x%d" % f, 18, col, true, HORIZONTAL_ALIGNMENT_RIGHT, 120.0)
+		draw_rect(Rect2(x + 8, y + 23, w - 16, 6), Color(0.12, 0.1, 0.09, 0.85))
+		draw_rect(Rect2(x + 8, y + 23, (w - 16) * t, 6), col)
+		if best > f:
+			_text(Vector2(x + 10, y + 47), "Best x%d" % best, 10, Color(0.82, 0.78, 0.7, 0.8), false)
+	else:
+		_text(Vector2(x + 10, y + 24), "Best Ember Fever x%d" % best, 12, Color(0.85, 0.8, 0.72, 0.9), true)
 
 
 func _draw_toast() -> void:

@@ -26,12 +26,12 @@ func prep_profile() -> void:
 	Profile.essences = 3
 	Profile.deaths = 4
 	Profile.runs = 9
-	Profile.unlocked_regions = ["fallen", "hollow_mines", "cursed_forest", "sunken_cathedral", "ashen_citadel"]
+	Profile.unlocked_regions = ["fallen", "hollow_mines", "gloomroot_warrens", "cursed_forest", "sunken_cathedral", "frostveil_depths", "ashen_citadel"]
 	Profile.cinderheart_unlocked = true
-	Profile.main_bosses_cleared = ["iron_regent", "buried_titan", "hollow_stag", "silent_saint", "eternal_warden"]
-	for bid in ["iron_regent", "buried_titan", "hollow_stag", "silent_saint", "eternal_warden", "flame_devourer"]:
+	Profile.main_bosses_cleared = ["iron_regent", "buried_titan", "gloomroot_matriarch", "hollow_stag", "silent_saint", "rimewrought_colossus", "eternal_warden"]
+	for bid in ["iron_regent", "buried_titan", "gloomroot_matriarch", "hollow_stag", "silent_saint", "rimewrought_colossus", "eternal_warden", "flame_devourer"]:
 		Profile.bosses_defeated[bid] = 1
-	Profile.boss_seen = ["iron_regent", "buried_titan", "hollow_stag", "silent_saint", "eternal_warden", "flame_devourer", "forgotten_king"]
+	Profile.boss_seen = ["iron_regent", "buried_titan", "gloomroot_matriarch", "hollow_stag", "silent_saint", "rimewrought_colossus", "eternal_warden", "flame_devourer", "forgotten_king"]
 	for sid in DB.ARMOR_SETS:
 		if not sid.id in Profile.armor_unlocked:
 			Profile.armor_unlocked.append(str(sid.id))
@@ -57,6 +57,7 @@ func prep_profile() -> void:
 	Profile.upgrades["judgment"] = 1
 	Profile.upgrades["ashes"] = 1
 	Profile.upgrades["flasks"] = 1
+	Profile.upgrades["fever"] = 2
 	Profile.endings_seen = ["restore"]
 	Profile.reset_run_loadout(false)
 	var w1: Dictionary = DB.roll_weapon_instance("moonblade", 3.0, 0.2, _rng(), 4, 0)
@@ -169,6 +170,17 @@ func run(m) -> int:
 	await snap("20_fallen_special")
 	Input.action_release("special")
 	await wait(20)
+	# the ground dash is a tucked roll
+	pl = main.level.player
+	pl.invuln = 999.0
+	Input.action_press("move_right")
+	await wait(6)
+	Input.action_press("dash")
+	await wait(4)
+	await snap("20b_fallen_roll")
+	Input.action_release("dash")
+	Input.action_release("move_right")
+	await wait(22)
 	# map region
 	main.open_map()
 	await wait(5)
@@ -258,15 +270,23 @@ func run(m) -> int:
 	# 4. hollow mines
 	if str(main.state) != "region" or str(Profile.run.get("region", "")) != "hollow_mines":
 		main.travel_to_region("hollow_mines")
-	await wait(26)
+	await wait(75)
 	Input.action_press("move_right")
 	await wait(55)
 	Input.action_release("move_right")
 	await wait(4)
 	await snap("29_hollow_mines")
+	# 4b. gloomroot warrens
+	main.travel_to_region("gloomroot_warrens")
+	await wait(75)
+	Input.action_press("move_right")
+	await wait(55)
+	Input.action_release("move_right")
+	await wait(4)
+	await snap("29b_gloomroot_warrens")
 	# 5. cursed forest
 	main.travel_to_region("cursed_forest")
-	await wait(26)
+	await wait(75)
 	Input.action_press("move_right")
 	await wait(50)
 	Input.action_release("move_right")
@@ -274,11 +294,19 @@ func run(m) -> int:
 	await snap("30_cursed_forest")
 	# 6. sunken cathedral
 	main.travel_to_region("sunken_cathedral")
-	await wait(24)
+	await wait(75)
 	await snap("31_sunken_cathedral")
+	# 6b. frostveil depths
+	main.travel_to_region("frostveil_depths")
+	await wait(75)
+	Input.action_press("move_right")
+	await wait(50)
+	Input.action_release("move_right")
+	await wait(4)
+	await snap("31b_frostveil_depths")
 	# 7. ashen citadel
 	main.travel_to_region("ashen_citadel")
-	await wait(24)
+	await wait(75)
 	Input.action_press("move_right")
 	await wait(55)
 	Input.action_release("move_right")
@@ -286,7 +314,7 @@ func run(m) -> int:
 	await snap("32_ashen_citadel")
 	# 8. cinderheart
 	main.travel_to_region("cinderheart")
-	await wait(26)
+	await wait(75)
 	Input.action_press("move_right")
 	await wait(45)
 	Input.action_release("move_right")
@@ -316,7 +344,7 @@ func run(m) -> int:
 	# death screen
 	main.enter_region("fallen", 2024, false)
 	await wait(8)
-	main.ui.open_death({"region": "The Fallen Kingdom", "kills": 37, "souls": 412, "chests": 4, "bosses": 0, "damage_taken": 186.0, "time": 512.0})
+	main.ui.open_death({"region": "The Fallen Kingdom", "kills": 37, "souls": 412, "chests": 4, "bosses": 0, "damage_taken": 186.0, "time": 512.0, "best_fever": 14})
 	await wait(5)
 	await snap("36_death")
 	main.ui.force_clear()

@@ -17,6 +17,8 @@ const WALL_SLIDE_SPEED := 120.0
 const WALL_JUMP_VX := 336.0
 const WALL_JUMP_VY := -552.0
 const DASH_SPEED := 650.0
+const ROLL_SPEED := 470.0
+const ROLL_TIME := 0.24
 const DASH_TIME := 0.14
 const DASH_COOLDOWN := 0.44
 const COYOTE_TIME := 0.11
@@ -57,9 +59,12 @@ var wall_touch_timer: float = 0.0
 var air_jumps_left: int = 0
 var air_dashes_left: int = 1
 var dash_timer: float = 0.0
+var dash_total: float = 0.14
 var dash_cd: float = 0.0
 var dash_dir: Vector2 = Vector2.RIGHT
 var dash_is_special: bool = false
+var dash_is_roll: bool = false
+var roll_angle: float = 0.0
 var dash_can_attack: bool = true
 var dash_hit_ids: Dictionary = {}
 var dash_damage: float = 0.0
@@ -535,19 +540,27 @@ func _try_dash(dir_x: float) -> bool:
 		return false
 	if not is_on_floor() and air_dashes_left <= 0:
 		return false
+	var grounded: bool = is_on_floor()
 	var d := Vector2(facing, 0.0)
 	var ix := Input.get_axis("move_left", "move_right")
 	var iy := Input.get_axis("move_up", "move_down")
-	if absf(ix) > 0.2 or absf(iy) > 0.2:
-		d = Vector2(ix, iy).normalized()
+	if grounded:
+		# on the floor the dash is a roll: horizontal only, tucked low to the ground
+		var rd: float = dir_x if absf(dir_x) > 0.15 else float(facing)
+		d = Vector2(signf(rd), 0.0)
+	else:
+		if absf(ix) > 0.2 or absf(iy) > 0.2:
+			d = Vector2(ix, iy).normalized()
 	if d.length() < 0.1:
 		d = Vector2(facing, 0.0)
 	if absf(d.x) > 0.2:
 		facing = 1 if d.x > 0.0 else -1
-	if not is_on_floor():
+	if not grounded:
 		air_dashes_left -= 1
 	dash_dir = d
-	dash_timer = DASH_TIME
+	dash_is_roll = grounded
+	dash_total = ROLL_TIME if grounded else DASH_TIME
+	dash_timer = dash_total
 	dash_cd = DASH_COOLDOWN * float(st.dash_cd_mult)
 	state = ST_DASH
 	dash_is_special = false
@@ -555,22 +568,39 @@ func _try_dash(dir_x: float) -> bool:
 	dash_hit_ids.clear()
 	dash_damage = 28.0 * float(st.damage_mult)
 	dash_info_mods = []
-	invuln = maxf(invuln, DASH_TIME + 0.08)
+	invuln = maxf(invuln, dash_total + 0.06)
 	velocity = Vector2.ZERO
+	roll_angle = 0.0
 	attack_kind = ""
 	heavy_charging = false
 	parry_timer = 0.0
-	Sfx.play("dash", -4.0, randf_range(0.95, 1.06))
-	level.fx.ring(global_position + Vector2(0, -24), 8.0, 40.0, Color("#bfd2e6"), 0.2, 3.0, 0.7)
+	if grounded:
+		Sfx.play("dash", -3.0, randf_range(0.78, 0.86))
+		level.fx.burst(global_position + Vector2(0, -5), 5, Color("#c8b894"), 70.0, 0.3, 90.0, 3.6, Vector2(-d.x, -0.35), 0.6)
+		level.fx.ring(global_position + Vector2(0, -8), 8.0, 30.0, Color(0.85, 0.78, 0.62, 0.55), 0.18, 2.5, 0.6)
+	else:
+		Sfx.play("dash", -4.0, randf_range(0.95, 1.06))
+		level.fx.ring(global_position + Vector2(0, -24), 8.0, 40.0, Color("#bfd2e6"), 0.2, 3.0, 0.7)
 	return true
 
 
 func _dash_physics(delta: float) -> void:
 	dash_timer -= delta
+	# roll cancels into a jump for a fluid hop out of the tumble
+	if dash_is_roll and not dash_is_special and Input.is_action_just_pressed("jump"):
+		dash_is_roll = false
+		state = ST_NORMAL
+		jump_buffer = 0.0
+		land_timer = 0.0
+		velocity = Vector2(dash_dir.x * RUN_SPEED * 0.95, JUMP_VEL)
+		jump_cut_available = true
+		Sfx.play("jump", -5.0, 1.05)
+		return
 	# dash cancel into attacks
 	if dash_can_attack and Input.is_action_just_pressed("attack"):
 		dash_can_attack = false
 		state = ST_NORMAL
+		dash_is_roll = false
 		velocity = dash_dir * 300.0
 		if absf(dash_dir.x) > 0.2:
 			facing = 1 if dash_dir.x > 0.0 else -1
@@ -579,18 +609,34 @@ func _dash_physics(delta: float) -> void:
 	if dash_can_attack and Input.is_action_just_pressed("heavy") and not dash_is_special:
 		dash_can_attack = false
 		state = ST_NORMAL
+		dash_is_roll = false
 		velocity = dash_dir * 280.0
 		if absf(dash_dir.x) > 0.2:
 			facing = 1 if dash_dir.x > 0.0 else -1
 		_start_heavy_attack(0.0, 1.12)
 		return
-	velocity = dash_dir * (DASH_SPEED if not dash_is_special else 920.0)
+	if dash_is_roll and not dash_is_special:
+		# grounded tumble along the floor, with gravity if it rolls off a ledge
+		roll_angle += (ROLL_SPEED / 13.0) * delta * float(facing)
+		var vy: float = velocity.y
+		if not is_on_floor():
+			vy = minf(vy + GRAVITY * delta, MAX_FALL)
+		else:
+			vy = 0.0
+		velocity = Vector2(dash_dir.x * ROLL_SPEED, vy)
+	else:
+		velocity = dash_dir * (DASH_SPEED if not dash_is_special else 920.0)
 	move_and_slide()
 	dash_trail -= delta
 	if dash_trail <= 0.0:
-		dash_trail = 0.025
-		var col := Color("#bfd2e6") if not dash_is_special else Color("#ffb066")
-		level.fx.burst(global_position + Vector2(0, -24), 1, col, 20.0, 0.26, 0.0, 5.0, Vector2(-dash_dir.x, -dash_dir.y), 0.3)
+		if dash_is_roll and not dash_is_special:
+			dash_trail = 0.045
+			level.fx.burst(global_position + Vector2(-dash_dir.x * 9.0, -5.0), 2, Color("#c8b894"), 55.0, 0.32, 55.0, 3.4, Vector2(-dash_dir.x, -0.3), 0.5)
+			level.fx.ring(global_position + Vector2(0, -7), 5.0, 20.0, Color(0.85, 0.78, 0.62, 0.4), 0.2, 2.0, 0.5)
+		else:
+			dash_trail = 0.025
+			var col := Color("#bfd2e6") if not dash_is_special else Color("#ffb066")
+			level.fx.burst(global_position + Vector2(0, -24), 1, col, 20.0, 0.26, 0.0, 5.0, Vector2(-dash_dir.x, -dash_dir.y), 0.3)
 	# stormdash / special dash damage
 	if dash_is_special:
 		_dash_special_damage()
@@ -605,11 +651,15 @@ func _dash_physics(delta: float) -> void:
 	# end of dash
 	if dash_timer <= 0.0:
 		state = ST_NORMAL
-		velocity = dash_dir * RUN_SPEED * 0.78
+		if dash_is_roll and not dash_is_special:
+			velocity = Vector2(dash_dir.x * RUN_SPEED, minf(velocity.y, 0.0))
+		else:
+			velocity = dash_dir * RUN_SPEED * 0.78
+		dash_is_roll = false
 		if dash_is_special:
 			dash_is_special = false
 			velocity *= 0.6
-	if is_on_wall() and dash_timer < DASH_TIME - 0.04:
+	if is_on_wall() and dash_timer < dash_total - 0.04:
 		dash_timer = 0.0
 		velocity.x = 0.0
 
@@ -1585,7 +1635,9 @@ func _start_special_dash(dir: Vector2, duration: float, dmg: float, crit: bool, 
 	dash_dir = dir.normalized()
 	facing = 1 if dash_dir.x >= 0.0 else -1
 	dash_timer = duration
+	dash_total = duration
 	dash_is_special = true
+	dash_is_roll = false
 	dash_can_attack = false
 	dash_hit_ids.clear()
 	state = ST_DASH
@@ -2142,6 +2194,8 @@ func _current_frame() -> int:
 	if state == ST_LADDER:
 		return 22 if int(t * 8.0) % 2 == 0 else 23
 	if state == ST_DASH:
+		if dash_is_roll and not dash_is_special:
+			return 29
 		return 16 if int(t * 26.0) % 2 == 0 else 17
 	if spawn_timer > 0.15:
 		return 30
@@ -2187,8 +2241,14 @@ func _draw() -> void:
 		tint = Color(1.0, 0.45, 0.45, 1.0)
 	elif invuln > 0.0 and state != ST_DASH and int(invuln * 24.0) % 2 == 0:
 		tint = Color(1, 1, 1, 0.72)
-	# flip horizontally for facing left by transforming around origin
-	if facing >= 0:
+	# ground roll spins the tucked ball frame around its center; otherwise flip for facing
+	if state == ST_DASH and dash_is_roll and not dash_is_special:
+		var progress: float = 1.0 - clampf(dash_timer / maxf(ROLL_TIME, 0.01), 0.0, 1.0)
+		var spin: float = float(facing) * (0.35 + progress * TAU * 1.85)
+		draw_set_transform(Vector2(0.0, -14.0), spin, Vector2(1, 1))
+		draw_texture_rect_region(_sheet, Rect2(-32, -60, 64, 64), src, tint)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 1))
+	elif facing >= 0:
 		draw_texture_rect_region(_sheet, Rect2(-32, -60, 64, 64), src, tint)
 	else:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
@@ -2207,9 +2267,14 @@ func _draw() -> void:
 		var c: Color = w.get("heavy_color", Color("#ffe0a8"))
 		c.a = 0.35 + 0.45 * ratio
 		draw_arc(Vector2(0, -28), 30.0 + ratio * 16.0, -PI * 0.5, -PI * 0.5 + TAU * ratio, 24, c, 4.0, true)
-	# wall slide dust / dash afterimage subtle
+	# ground roll kick-up dust / air dash afterimage
 	if state == ST_DASH:
-		draw_line(Vector2(-facing * 22.0, -30), Vector2(-facing * 44.0, -30), Color(0.75, 0.86, 1.0, 0.35), 9.0, true)
+		if dash_is_roll and not dash_is_special:
+			var kd: float = clampf(dash_timer / maxf(ROLL_TIME, 0.01), 0.0, 1.0)
+			draw_arc(Vector2(-facing * 10.0, -7.0), 15.0 + 6.0 * (1.0 - kd), 0.15 * PI, 0.85 * PI, 10, Color(0.82, 0.74, 0.58, 0.32 * kd + 0.08), 3.5, true)
+			draw_line(Vector2(-facing * 16.0, -11.0), Vector2(-facing * 34.0, -8.0), Color(0.82, 0.75, 0.6, 0.28), 5.0, true)
+		else:
+			draw_line(Vector2(-facing * 22.0, -30), Vector2(-facing * 44.0, -30), Color(0.75, 0.86, 1.0, 0.35), 9.0, true)
 
 
 func _weapon_icon_index(w: Dictionary) -> int:
@@ -2218,6 +2283,8 @@ func _weapon_icon_index(w: Dictionary) -> int:
 
 func _draw_weapon(frame: int) -> void:
 	if state == ST_DEAD:
+		return
+	if state == ST_DASH and dash_is_roll and not dash_is_special:
 		return
 	var w := get_weapon_def()
 	var inst := get_weapon()
@@ -2315,3 +2382,5 @@ func teleport_to(pos: Vector2) -> void:
 	heavy_charging = false
 	special_lock = 0.0
 	dash_timer = 0.0
+	dash_is_roll = false
+	dash_is_special = false

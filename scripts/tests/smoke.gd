@@ -41,9 +41,11 @@ func run(m) -> int:
 	check(DB.SKINS.size() == 10, "10 skins")
 	check(DB.ARMOR_SETS.size() == 8, "8 armor sets")
 	check(DB.ENEMY_ORDER.size() >= 30, "at least 30 enemies (%d)" % DB.ENEMY_ORDER.size())
-	check(DB.BOSSES.size() == 8, "8 bosses")
-	check(DB.REGIONS.size() == 5, "5 regions")
-	check(DB.LORE_ORDER.size() >= 20, "lore entries (%d)" % DB.LORE_ORDER.size())
+	check(DB.BOSSES.size() == 10, "10 bosses")
+	check(DB.REGIONS.size() == 7, "7 regions")
+	check(DB.LORE_ORDER.size() >= 22, "lore entries (%d)" % DB.LORE_ORDER.size())
+	check(DB.major_lore_total() == 7, "7 major lore fragments")
+	check(DB.UPGRADE_BY_ID.has("fever"), "Cinder Fever permanent upgrade exists")
 	for base in DB.WEAPON_ORDER:
 		var w: Dictionary = DB.weapon(base)
 		for k in ["id", "name", "tag", "type", "dmg", "interval", "range", "kb", "crit", "mechanic", "special", "special_name", "special_cd", "heavy_name", "cost"]:
@@ -105,9 +107,10 @@ func run(m) -> int:
 	check(gs.get("npcs", []).size() == 6, "sanctuary 6 NPCs")
 	check(gs.portal_pos != Vector2.ZERO, "sanctuary portal")
 	check(gs.get("next_door_pos", Vector2.ZERO) != Vector2.ZERO, "sanctuary shining door")
-	check(DB.next_region_id("fallen") == "hollow_mines" and DB.next_region_id("hollow_mines") == "cursed_forest", "next region chain 1")
-	check(DB.next_region_id("cursed_forest") == "sunken_cathedral" and DB.next_region_id("sunken_cathedral") == "ashen_citadel", "next region chain 2")
-	check(DB.next_region_id("ashen_citadel") == "cinderheart" and DB.next_region_id("cinderheart") == "", "next region chain 3")
+	check(DB.next_region_id("fallen") == "hollow_mines" and DB.next_region_id("hollow_mines") == "gloomroot_warrens", "next region chain 1")
+	check(DB.next_region_id("gloomroot_warrens") == "cursed_forest" and DB.next_region_id("cursed_forest") == "sunken_cathedral", "next region chain 2")
+	check(DB.next_region_id("sunken_cathedral") == "frostveil_depths" and DB.next_region_id("frostveil_depths") == "ashen_citadel", "next region chain 3")
+	check(DB.next_region_id("ashen_citadel") == "cinderheart" and DB.next_region_id("cinderheart") == "", "next region chain 4")
 	check(str(DB.region_theme("hollow_mines").name) == "The Hollow Mines" and str(DB.region_theme("cinderheart").name) == "The Cinderheart", "region door themes")
 	# lore coverage: each major lore appears as tablet in at least one seed across its region
 	for r2 in DB.REGIONS:
@@ -178,8 +181,8 @@ func run(m) -> int:
 	check(Profile.companion_requested, "companion requested")
 	# --- 4. regions runtime ---
 	print("[4] regions runtime")
-	for rid in ["fallen", "hollow_mines", "cursed_forest", "sunken_cathedral", "ashen_citadel", "cinderheart"]:
-		Profile.unlocked_regions = ["fallen", "hollow_mines", "cursed_forest", "sunken_cathedral", "ashen_citadel"]
+	for rid in ["fallen", "hollow_mines", "gloomroot_warrens", "cursed_forest", "sunken_cathedral", "frostveil_depths", "ashen_citadel", "cinderheart"]:
+		Profile.unlocked_regions = ["fallen", "hollow_mines", "gloomroot_warrens", "cursed_forest", "sunken_cathedral", "frostveil_depths", "ashen_citadel"]
 		Profile.unlock_weapon("rustfang")
 		if rid == "cinderheart":
 			Profile.cinderheart_unlocked = true
@@ -338,10 +341,10 @@ func run(m) -> int:
 			check(main.state == "region" and str(Profile.run.get("region", "")) == "hollow_mines", "sanctuary door leads to hollow_mines without boss")
 	# --- 5. boss fights ---
 	print("[5] boss fights")
-	var boss_ids: Array = ["iron_regent", "buried_titan", "hollow_stag", "silent_saint", "eternal_warden", "flame_devourer", "forgotten_king", "shattered_soul"]
+	var boss_ids: Array = ["iron_regent", "buried_titan", "gloomroot_matriarch", "hollow_stag", "silent_saint", "rimewrought_colossus", "eternal_warden", "flame_devourer", "forgotten_king", "shattered_soul"]
 	for bid in boss_ids:
 		await _boss_test(bid)
-	check(Profile.unlocked_regions.size() == 5, "all regions unlocked after 5 bosses (%d)" % Profile.unlocked_regions.size())
+	check(Profile.unlocked_regions.size() == 7, "all regions unlocked after 7 bosses (%d)" % Profile.unlocked_regions.size())
 	check(Profile.cinderheart_unlocked, "cinderheart unlocked after Eternal Warden")
 	# --- 6. progression, save/load, endings ---
 	print("[6] endings, save/load")
@@ -399,6 +402,11 @@ func _ui_smoke() -> void:
 func _combat_and_loot_tests(lv) -> void:
 	var pl = lv.player
 	# player takes hazard-free damage and invulnerability
+	# (clear any stray i-frames left over from enemies or the earlier movement probe)
+	pl.invuln = 0.0
+	pl.state = pl.ST_NORMAL
+	pl.parry_timer = 0.0
+	pl.hp = pl.max_hp
 	var hp0: float = pl.hp
 	var r: String = pl.take_damage(5.0, pl.global_position + Vector2(20, 0), {"parryable": false, "element": "physical"})
 	check(r == "hit" and pl.hp < hp0, "player takes damage")
@@ -415,6 +423,21 @@ func _combat_and_loot_tests(lv) -> void:
 	var flasks_before: int = int(Profile.run.flasks_left)
 	pl.heal(20.0)
 	check(pl.hp > pl.max_hp * 0.5, "heal works")
+	# ground dash is a tucked roll; air dash stays a dash
+	pl.state = pl.ST_NORMAL
+	pl.dash_cd = 0.0
+	await frames(3)
+	if pl.is_on_floor():
+		var rolled: bool = pl._try_dash(1.0)
+		check(rolled and pl.dash_is_roll and pl.state == pl.ST_DASH, "floor dash becomes a roll")
+		check(pl._current_frame() == 29, "roll uses tucked roll frame 29")
+		pl.invuln = 2.0
+		await frames(22)
+		check(pl.state != pl.ST_DASH or not pl.dash_is_roll, "roll ends cleanly")
+	else:
+		check(true, "roll test skipped (player airborne in setup)")
+	pl.dash_cd = 0.0
+	pl.state = pl.ST_NORMAL
 	# all 25 weapons: light, heavy, special runtime probe
 	Profile.souls = 5000
 	Engine.time_scale = 3.0
@@ -603,7 +626,7 @@ func _boss_test(bid: String) -> void:
 	if arena_idx < 0:
 		# mount the right region fresh
 		var rid: String = str(DB.boss(bid).region)
-		Profile.unlocked_regions = ["fallen", "hollow_mines", "cursed_forest", "sunken_cathedral", "ashen_citadel"]
+		Profile.unlocked_regions = ["fallen", "hollow_mines", "gloomroot_warrens", "cursed_forest", "sunken_cathedral", "frostveil_depths", "ashen_citadel"]
 		if rid != "cinderheart":
 			Profile.run["in_region"] = false
 			main.travel_to_region(rid)
@@ -736,7 +759,7 @@ func _ending_tests() -> void:
 	Cfg.hitstop = false
 	Cfg.screen_shake = false
 	# endings: prepare cinderheart heart chamber
-	Profile.unlocked_regions = ["fallen", "hollow_mines", "cursed_forest", "sunken_cathedral", "ashen_citadel"]
+	Profile.unlocked_regions = ["fallen", "hollow_mines", "gloomroot_warrens", "cursed_forest", "sunken_cathedral", "frostveil_depths", "ashen_citadel"]
 	Profile.cinderheart_unlocked = true
 	for r in DB.REGIONS:
 		Profile.learn_lore(DB.major_lore_for_region(str(r.id)))
@@ -833,7 +856,7 @@ func _ui_modal_tests() -> void:
 	main.ui._close_modal("inventory")
 	await frames(1)
 	# event modal on a region
-	Profile.unlocked_regions = ["fallen", "hollow_mines", "cursed_forest", "sunken_cathedral", "ashen_citadel"]
+	Profile.unlocked_regions = ["fallen", "hollow_mines", "gloomroot_warrens", "cursed_forest", "sunken_cathedral", "frostveil_depths", "ashen_citadel"]
 	Profile.run["in_region"] = false
 	main.travel_to_region("fallen")
 	await frames(4)
@@ -858,5 +881,7 @@ func _ui_modal_tests() -> void:
 			e.take_damage(99999.0, {"source": lv.player, "crit": true, "heavy": true})
 			await frames(1)
 	check(spawned == DB.ENEMY_ORDER.size(), "all %d enemy types spawned & processed" % spawned)
+	check(lv.fever >= 1 and lv.fever_best >= 1, "Ember Fever builds on kills (%d, best %d)" % [lv.fever, lv.fever_best])
+	check(int(Profile.stats.get("best_fever", 0)) >= 1, "best Ember Fever is recorded")
 	# boss reward pool integrity again
 	check(Profile.armor_unlocked.size() >= 2, "armor sets unlocked from bosses (%d)" % Profile.armor_unlocked.size())

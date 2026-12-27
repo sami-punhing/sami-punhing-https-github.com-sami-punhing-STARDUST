@@ -75,11 +75,19 @@ var last_checkpoint_idx: int = -1
 var explored: Dictionary = {}
 var current_section: int = 0
 var run_local := {"kills": 0, "souls": 0, "chests": 0, "start_time": 0.0, "damage_taken": 0.0, "bosses": 0}
+var fever: int = 0
+var fever_timer: float = 0.0
+var fever_best: int = 0
+var fever_flash: float = 0.0
 var interact_prompt: String = ""
 var interact_id: Dictionary = {}
 var zones: Array = []
 var pickups: Array = []
 var _tex: Texture2D = null
+const TILE_CHUNK := 16
+var _tile_img: Image = null
+var _chunk_cache: Dictionary = {}
+var _chunk_order: Array = []
 var _sheet: Texture2D = null
 var _props_tex: Texture2D = null
 var _weapons_tex: Texture2D = null
@@ -133,10 +141,21 @@ func _ready() -> void:
 		tiles_name = str(rg_t.get("tiles", "tiles_r1"))
 	_tex = load("res://assets/sprites/%s.png" % tiles_name)
 	_sheet = _tex
+	_tile_img = null
+	_chunk_cache.clear()
+	_chunk_order.clear()
+	if _tex != null:
+		var ti: Image = _tex.get_image()
+		if ti != null:
+			if ti.is_compressed():
+				ti.decompress()
+			if ti.get_format() != Image.FORMAT_RGBA8:
+				ti.convert(Image.FORMAT_RGBA8)
+			_tile_img = ti
 	if region_id in DB.REGION_BY_ID:
 		region = DB.region(region_id)
 	elif cinder:
-		region = {"name": "The Cinderheart", "subtitle": "The Heart of the Flame", "music": "region5", "color": Color("#ff8b3a"), "accent": Color("#ffd36b"), "depth": 6.0, "boss": "shattered_soul", "hazard": "lava"}
+		region = {"name": "The Cinderheart", "subtitle": "The Heart of the Flame", "music": "region5", "color": Color("#ff8b3a"), "accent": Color("#ffd36b"), "depth": 8.0, "boss": "shattered_soul", "hazard": "lava"}
 	else:
 		region = {"name": "The Sanctuary", "subtitle": "The Last Hearth", "music": "sanctuary", "color": Color("#d2a35e"), "accent": Color("#ffd36b"), "depth": 1.0, "boss": "", "hazard": "none"}
 	width = int(gen.width)
@@ -234,6 +253,7 @@ func _ready() -> void:
 	player.died.connect(_on_player_died_signal)
 	player.hp_changed.connect(_on_hp_changed)
 	player.damaged.connect(_on_player_damaged)
+	_prebake_tile_chunks()
 	setup_camera()
 	run_local.start_time = Time.get_ticks_msec() / 1000.0
 	explored[0] = true
@@ -702,6 +722,7 @@ func _process(delta: float) -> void:
 	if _events_checked <= 0.0:
 		_events_checked = 0.25
 		_check_event_guards()
+	_tick_fever(delta)
 
 
 func _scan_interaction() -> void:
@@ -1522,7 +1543,7 @@ func on_boss_killed(b, info: Dictionary) -> void:
 		"boss_id": bid, "boss_name": str(bd.name), "title": str(bd.title), "first": first,
 		"first_bonus": first_bonus, "soul_name": str(bd.get("soul_name", "Boss Soul")),
 		"weapon": inst, "replaced": replaced, "essence": essence_gain, "souls": souls_gain,
-		"extra_kind": extra_kind, "extra_text": extra_text, "lore": "minor_" + bid,
+		"extra_kind": extra_kind, "extra_text": extra_text, "lore": DB.boss_lore_id(bid),
 	}
 	if main != null:
 		main.on_boss_defeated(self, b, reward)
@@ -1584,7 +1605,7 @@ func _interact_mirror() -> void:
 			return
 		if not Profile.all_major_lore():
 			Sfx.play_ui("denied")
-			main.show_toast("The mirror is clouded. Only one who has found all 5 major lore fragments can see through it. (%d/5)" % Profile.major_lore_count())
+			main.show_toast("The mirror is clouded. Only one who has found all %d major lore fragments can see through it. (%d/%d)" % [DB.major_lore_total(), Profile.major_lore_count(), DB.major_lore_total()])
 			return
 		# find hidden arena
 		for i in range(arenas.size()):
@@ -1613,12 +1634,29 @@ func get_ending_options() -> Array:
 		if eid == "truth":
 			if not Profile.all_major_lore():
 				locked = true
-				reason = "Requires all 5 major lore fragments (%d/5)" % Profile.major_lore_count()
+				reason = "Requires all %d major lore fragments (%d/%d)" % [DB.major_lore_total(), Profile.major_lore_count(), DB.major_lore_total()]
 			elif not shattered_defeated:
 				locked = true
 				reason = "Requires defeating the hidden boss behind the Mirror Gate"
 		out.append({"id": eid, "title": str(e.get("title", eid)), "subtitle": str(e.get("subtitle", "")), "text": str(e.get("text", "")), "color": e.get("color", Color("#ffd36b")), "locked": locked, "reason": reason})
 	return out
+
+
+# ===========================================================================
+# EMBER FEVER (kill-chain reward loop)
+# ===========================================================================
+func fever_window_seconds() -> float:
+	return 4.5 + 1.0 * float(int(Profile.upgrades.get("fever", 0)))
+
+
+func _tick_fever(delta: float) -> void:
+	fever_flash = maxf(fever_flash - delta, 0.0)
+	if fever_timer > 0.0 and not dead:
+		fever_timer = maxf(fever_timer - delta, 0.0)
+		if fever_timer <= 0.0:
+			if fever >= 5 and player != null and is_instance_valid(player):
+				fx.popup(player.global_position + Vector2(0.0, -86.0), "Ember Fever faded — chain x%d" % fever, Color("#ffb066"), 14, 0.9)
+			fever = 0
 
 
 # ===========================================================================
@@ -1637,6 +1675,19 @@ func on_enemy_killed(enemy, info: Dictionary) -> void:
 	var raw: float = base_souls * (2.3 if is_elite else 1.0)
 	if summoner != null:
 		raw *= 0.4
+	# Ember Fever: rapid kills build a chain that boosts soul gain and detonates milestones
+	var fever_rank: int = int(Profile.upgrades.get("fever", 0))
+	var chain_bonus: float = 1.0
+	if summoner == null:
+		fever += 1
+		fever_timer = fever_window_seconds()
+		fever_flash = 0.4
+		if fever > fever_best:
+			fever_best = fever
+		if fever > int(Profile.stats.get("best_fever", 0)):
+			Profile.stats["best_fever"] = fever
+		chain_bonus = 1.0 + float(mini(fever, 25)) * (0.045 + 0.01 * float(fever_rank))
+	raw *= chain_bonus
 	var gained: int = Profile.award_souls(raw, true)
 	run_local.souls = int(run_local.souls) + gained
 	var c: Vector2 = enemy.position + Vector2(0.0, -enemy.hurt_height * 0.5)
@@ -1650,10 +1701,25 @@ func on_enemy_killed(enemy, info: Dictionary) -> void:
 			Sfx.play("reward", -6.0, 1.1)
 		else:
 			var roll: float = randf()
-			if roll < 0.08:
-				_spawn_pickup("heal", c + Vector2(0.0, -10.0), 12.0 + depth * 2.0)
-			elif roll < 0.2:
-				_spawn_pickup("soul", c + Vector2(0.0, -10.0), 8.0 + depth * 2.0)
+			var heal_cut: float = 0.10 + 0.003 * float(mini(fever, 25))
+			var soul_cut: float = heal_cut + 0.16 + 0.004 * float(mini(fever, 25))
+			if roll < heal_cut:
+				_spawn_pickup("heal", c + Vector2(0.0, -10.0), 14.0 + depth * 2.0)
+			elif roll < soul_cut:
+				_spawn_pickup("soul", c + Vector2(0.0, -10.0), 10.0 + depth * 2.5)
+		if summoner == null and fever >= 5 and fever % 5 == 0:
+			var bonus: int = int(round((14.0 + 7.0 * depth) * (1.0 + 0.08 * float(fever_rank)) * (1.0 + 0.3 * float(mini(fever / 5, 4)))))
+			var gained_b: int = Profile.award_souls(float(bonus), false)
+			run_local.souls = int(run_local.souls) + gained_b
+			fever_flash = 0.8
+			var fcol: Color = Color("#ffb066") if fever < 15 else Color("#9eeeff")
+			fx.popup(c + Vector2(0.0, -40.0), "EMBER FEVER x%d   +%d souls" % [fever, gained_b], fcol, 18, 1.2)
+			fx.ring(c, 12.0, 96.0, fcol, 0.45, 5.0, 0.9)
+			fx.burst(c, 12, fcol, 185.0, 0.5, 30.0, 4.0, Vector2.UP, PI * 0.85, true)
+			Sfx.play("reward", -8.0, 1.12 + 0.025 * float(mini(fever, 20)))
+			if player != null and is_instance_valid(player) and player.hp < player.max_hp:
+				player.heal(4.0 + float(mini(fever / 5, 4)))
+			_spawn_pickup("soul", c + Vector2(0.0, -6.0), 6.0 + depth * 2.0 + float(fever) * 0.5)
 	# small soul feedback
 	if Cfg.damage_numbers and gained > 0 and randf() < 0.6:
 		fx.popup(c + Vector2(0.0, -18.0), "+%d" % gained, Color("#ffd98a"), 14, 0.6)
@@ -1729,12 +1795,90 @@ func get_run_summary() -> Dictionary:
 		"region": str(region.get("name", "Elarion")), "kills": int(run_local.kills), "souls": int(run_local.souls),
 		"chests": int(run_local.chests), "bosses": int(run_local.bosses), "time": t,
 		"damage_taken": float(run_local.damage_taken), "depth": depth,
+		"best_fever": fever_best,
 	}
 
 
 # ===========================================================================
 # DRAWING
 # ===========================================================================
+func _invalidate_tile_chunks() -> void:
+	_chunk_cache.clear()
+	_chunk_order.clear()
+
+
+func _chunk_has_tiles(cx: int, cy: int) -> bool:
+	for dy in range(TILE_CHUNK):
+		var y: int = cy * TILE_CHUNK + dy
+		if y < 0 or y >= height:
+			continue
+		for dx in range(TILE_CHUNK):
+			var x: int = cx * TILE_CHUNK + dx
+			if x < 0 or x >= width:
+				continue
+			var t: int = grid[y * width + x]
+			if t == LevelGen.SOLID or t == LevelGen.PLATFORM:
+				return true
+	return false
+
+
+func _prebake_tile_chunks() -> void:
+	_chunk_cache.clear()
+	_chunk_order.clear()
+	if _tile_img == null:
+		return
+	var rows: int = int(ceil(float(height) / float(TILE_CHUNK)))
+	var cols: int = int(ceil(float(width) / float(TILE_CHUNK)))
+	for cy in range(rows):
+		for cx in range(cols):
+			if _chunk_has_tiles(cx, cy):
+				_tile_chunk_texture(cx, cy)
+
+
+func _tile_chunk_texture(cx: int, cy: int) -> ImageTexture:
+	var key := Vector2i(cx, cy)
+	if _chunk_cache.has(key):
+		var cached = _chunk_cache[key]
+		return cached if cached is ImageTexture else null
+	var img := Image.create(TILE_CHUNK * TILE, TILE_CHUNK * TILE, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.0, 0.0, 0.0, 0.0))
+	var has_any: bool = false
+	for dy in range(TILE_CHUNK):
+		var y: int = cy * TILE_CHUNK + dy
+		if y < 0 or y >= height:
+			continue
+		for dx in range(TILE_CHUNK):
+			var x: int = cx * TILE_CHUNK + dx
+			if x < 0 or x >= width:
+				continue
+			var t: int = grid[y * width + x]
+			var src := Rect2i(0, 0, TILE, TILE)
+			if t == LevelGen.SOLID:
+				var above_solid: bool = _tile_id(x, y - 1) == LevelGen.SOLID
+				var below_solid: bool = _tile_id(x, y + 1) == LevelGen.SOLID
+				var variant: int = (x * 7 + y * 13 + (x / 3) * 5) % 4
+				if not above_solid and y > 0:
+					src.position = Vector2i(variant * TILE, 0)
+				elif not below_solid:
+					src.position = Vector2i(variant * TILE, TILE)
+				else:
+					src.position = Vector2i((4 + variant) * TILE, 0)
+			elif t == LevelGen.PLATFORM:
+				var variant2: int = (x * 5 + y * 3) % 4
+				src.position = Vector2i((4 + variant2) * TILE, TILE)
+			else:
+				continue
+			img.blit_rect(_tile_img, src, Vector2i(dx * TILE, dy * TILE))
+			has_any = true
+	if not has_any:
+		_chunk_cache[key] = false
+		return null
+	var tex := ImageTexture.create_from_image(img)
+	_chunk_cache[key] = tex
+	_chunk_order.append(key)
+	return tex
+
+
 func _draw() -> void:
 	if camera == null:
 		return
@@ -1750,24 +1894,35 @@ func _draw() -> void:
 	var ty0: int = maxi(0, int(floor(view.position.y / TILE)))
 	var ty1: int = mini(height - 1, int(floor(view.end.y / TILE)))
 	if _tex != null:
+		# Static masonry and platforms are baked once into small 16x16-tile ImageTextures per chunk,
+		# keeping the ceiling-heavy cave levels at the same draw-call cost as flat ones.
+		if _tile_img != null:
+			var cx0: int = int(floor(float(tx0) / float(TILE_CHUNK)))
+			var cx1: int = int(floor(float(tx1) / float(TILE_CHUNK)))
+			var cy0: int = int(floor(float(ty0) / float(TILE_CHUNK)))
+			var cy1: int = int(floor(float(ty1) / float(TILE_CHUNK)))
+			for cy in range(cy0, cy1 + 1):
+				for cx in range(cx0, cx1 + 1):
+					var ctex: ImageTexture = _tile_chunk_texture(cx, cy)
+					if ctex != null:
+						draw_texture(ctex, Vector2(cx * TILE_CHUNK * TILE, cy * TILE_CHUNK * TILE))
 		for y in range(ty0, ty1 + 1):
 			for x in range(tx0, tx1 + 1):
 				var t: int = grid[y * width + x]
-				if t == LevelGen.SOLID:
-					var above_solid: bool = _tile_id(x, y - 1) == LevelGen.SOLID
-					var below_solid: bool = _tile_id(x, y + 1) == LevelGen.SOLID
-					var variant: int = (x * 7 + y * 13 + (x / 3) * 5) % 4
-					var cell := Vector2(0, 0)
-					if not above_solid and y > 0:
-						cell = Vector2(variant, 0)
-					elif not below_solid:
-						cell = Vector2(variant, 1)
-					else:
-						cell = Vector2(4 + variant, 0)
-					draw_texture_rect_region(_tex, Rect2(x * TILE, y * TILE, TILE, TILE), Rect2(cell.x * TILE, cell.y * TILE, TILE, TILE))
-				elif t == LevelGen.PLATFORM:
-					var variant2: int = (x * 5 + y * 3) % 4
-					draw_texture_rect_region(_tex, Rect2(x * TILE, y * TILE, TILE, TILE), Rect2((4 + variant2) * TILE, TILE, TILE, TILE))
+				if t == LevelGen.SOLID or t == LevelGen.PLATFORM:
+					if _tile_img == null:
+						var above_solid2: bool = _tile_id(x, y - 1) == LevelGen.SOLID
+						var below_solid2: bool = _tile_id(x, y + 1) == LevelGen.SOLID
+						var variant3: int = (x * 7 + y * 13 + (x / 3) * 5) % 4
+						var cell2 := Vector2(0, 0)
+						if not above_solid2 and y > 0:
+							cell2 = Vector2(variant3, 0)
+						elif not below_solid2:
+							cell2 = Vector2(variant3, 1)
+						else:
+							cell2 = Vector2(4 + variant3, 0)
+						draw_texture_rect_region(_tex, Rect2(x * TILE, y * TILE, TILE, TILE), Rect2(cell2.x * TILE, cell2.y * TILE, TILE, TILE))
+					continue
 				elif t == LevelGen.BREAK_PLAT:
 					var key: String = "%d,%d" % [x, y]
 					var bp: Dictionary = _break_plats.get(key, {})

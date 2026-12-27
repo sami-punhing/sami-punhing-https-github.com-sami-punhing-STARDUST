@@ -75,6 +75,10 @@ const SFX_ALIASES := {
 	"confirm": "ui_confirm",
 	"open": "open_map",
 	"flame_child": "voice_flame",
+	"boss_intro_gloomroot_matriarch": "boss_intro_hollow_stag",
+	"boss_die_gloomroot_matriarch": "boss_die_hollow_stag",
+	"boss_intro_rimewrought_colossus": "boss_intro_buried_titan",
+	"boss_die_rimewrought_colossus": "boss_die_buried_titan",
 }
 
 

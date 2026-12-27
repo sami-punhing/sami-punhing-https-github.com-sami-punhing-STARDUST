@@ -193,7 +193,7 @@ func open_region_select() -> void:
 		infos.append({"id": r.id, "name": r.name, "subtitle": r.subtitle, "desc": r.desc, "depth": r.depth, "boss_name": str(DB.boss(str(r.boss)).name), "locked": not unlocked, "cleared": cleared, "lock_text": lock_text})
 	# Cinderheart card
 	var c_lock: bool = not Profile.cinderheart_unlocked
-	infos.append({"id": "cinderheart", "name": "The Cinderheart", "subtitle": "The Heart of the Flame", "desc": "Beyond the Eternal Warden's hall lies the chamber of the Eternal Flame itself. Two ancient guardians keep it — and the Mirror Gate hides a third. Only here can the final choice be made.", "depth": 6.0, "boss_name": "Flame Devourer & Forgotten King", "locked": c_lock, "cleared": Profile.boss_was_defeated("forgotten_king") and Profile.boss_was_defeated("flame_devourer"), "lock_text": "Defeat the Eternal Warden in the Ashen Citadel — or take the shining door at the end of the Ashen Citadel — to open the way."})
+	infos.append({"id": "cinderheart", "name": "The Cinderheart", "subtitle": "The Heart of the Flame", "desc": "Beyond the Eternal Warden's hall lies the chamber of the Eternal Flame itself. Two ancient guardians keep it — and the Mirror Gate hides a third. Only here can the final choice be made.", "depth": 8.0, "boss_name": "Flame Devourer & Forgotten King", "locked": c_lock, "cleared": Profile.boss_was_defeated("forgotten_king") and Profile.boss_was_defeated("flame_devourer"), "lock_text": "Defeat the Eternal Warden in the Ashen Citadel — or take the shining door at the end of the Ashen Citadel — to open the way."})
 	Sfx.play_ui("open")
 	ui.open_region_select(infos)
 

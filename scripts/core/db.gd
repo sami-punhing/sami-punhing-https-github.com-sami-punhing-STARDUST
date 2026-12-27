@@ -448,6 +448,7 @@ func _build_upgrades() -> void:
 		{"id": "judgment", "name": "Ashen Judgment", "desc": "Unlocks the ultimate ability: press T to unleash Ashen Judgment.", "max": 1, "costs": [260], "icon": 12, "requires": "iron_regent"},
 		{"id": "fortune", "name": "Cinder Fortune", "desc": "+10% souls and +6% rare loot chance per rank.", "max": 3, "costs": [100, 180, 280], "icon": 5},
 		{"id": "sockets", "name": "Ashen Sockets", "desc": "+1 Ash Boon slot per rank.", "max": 2, "costs": [140, 260], "icon": 12, "requires": "buried_titan"},
+		{"id": "fever", "name": "Cinder Fever", "desc": "+1s Ember Fever chain window and +8% chain soul bonus per rank.", "max": 3, "costs": [120, 200, 300], "icon": 12, "requires": "iron_regent"},
 	]
 	UPGRADE_BY_ID.clear()
 	for u in UPGRADES:
@@ -574,6 +575,13 @@ func _build_bosses() -> void:
 			"first_title": "Crystal Heart", "first_skin": "bone", "first_armor": "crystal", "first_upgrade": "emberstep", "first_souls": 110,
 			"soul_name": "Soul of the Buried Titan", "pool": ["throwing_blades", "gravebreaker", "chainfang", "repeater_crossbow", "cinder_javelin", "soul_cannon"],
 			"arena": "The deepest crystal chamber, pillars humming with trapped light."},
+		{"id": "gloomroot_matriarch", "name": "The Gloomroot Matriarch", "title": "Mother of the Tangled Deep", "sprite": 8, "region": "gloomroot_warrens", "ai": "hollow_stag", "hp": 1320.0, "dmg": 21.0,
+			"music": "boss", "phases": [0.55], "weakness": "Her antler charge leaves her winded; burning steel eats through her fungal hide.",
+			"intro": "The roots part like ribs. A crowned shape unfolds from the dark, antlers heavy with pale spores. She does not lower her head in anger — only in grief, and the warren holds its breath.",
+			"death": "The great antlers bow, and for a heartbeat the warren is green again. Spores drift upward like farewells, and the roots begin to let go.",
+			"first_title": "The Tangled Crown", "first_skin": "corrupted", "first_armor": "bone", "first_upgrade": "", "first_souls": 140,
+			"soul_name": "Soul of the Gloomroot Matriarch", "pool": ["blood_reaper", "moonblade", "phantom_daggers", "frost_needle", "throwing_blades", "wraith_bell", "chainfang", "ashen_bow"],
+			"arena": "A hollow of roots around a glowing fungal heart."},
 		{"id": "hollow_stag", "name": "The Hollow Stag", "title": "The Forest's Last Breath", "sprite": 2, "region": "cursed_forest", "hp": 1450.0, "dmg": 20.0,
 			"music": "boss", "phases": [0.6], "weakness": "Its antler charge leaves it winded; burning damage eats through its spectral hide.",
 			"intro": "Mist parts around a crown of antlers taller than the trees. It does not speak. It only lowers its head, and the forest holds its breath.",
@@ -588,6 +596,13 @@ func _build_bosses() -> void:
 			"first_title": "The Last Bell", "first_skin": "crystal", "first_armor": "hollow", "first_upgrade": "", "first_souls": 150,
 			"soul_name": "Soul of the Silent Saint", "pool": ["blood_sigil", "frost_orb", "soul_cannon", "wraith_bell", "frost_needle", "chainfang"],
 			"arena": "The flooded sanctuary, its great rose window shattered under dark water."},
+		{"id": "rimewrought_colossus", "name": "The Rimewrought Colossus", "title": "The Frozen Oath", "sprite": 9, "region": "frostveil_depths", "ai": "buried_titan", "hp": 2150.0, "dmg": 24.0,
+			"music": "boss", "phases": [0.55], "weakness": "When its frozen core is exposed after a slam, strike it for critical damage. Fire melts its guard.",
+			"intro": "Ice groans like a cathedral bell. A giant of pale stone and blue crystal unfolds from the frozen nave, and its voice is the sound of a lake closing over: \"WHO... REMEMBERS... WARMTH?\"",
+			"death": "The frozen core dims. \"Keep... the hearth... lit...\" The Colossus settles into the ice like a monument finally allowed to rest.",
+			"first_title": "The Frozen Oath", "first_skin": "frozen", "first_armor": "hollow", "first_upgrade": "fever", "first_souls": 170,
+			"soul_name": "Soul of the Rimewrought Colossus", "pool": ["frost_orb", "frost_needle", "soul_cannon", "repeater_crossbow", "storm_grimoire", "void_staff", "iron_verdict", "wraith_bell"],
+			"arena": "A frozen nave of blue ice, beneath a shattered rose window."},
 		{"id": "eternal_warden", "name": "The Eternal Warden", "title": "Keeper of the Cinder Gate", "sprite": 4, "region": "ashen_citadel", "hp": 2500.0, "dmg": 26.0,
 			"music": "boss_warden", "phases": [0.66, 0.33], "weakness": "Every phase begins with a parryable overhead cleave. Meteor circles can be outrun.",
 			"intro": "The gates of the Heart slam shut behind you. A giant in blackened plate rises from the throne of ash, sword already burning. \"So. The Flame sends another ember to die.\"",
@@ -649,33 +664,51 @@ func _build_regions() -> void:
 			"ranged": ["crystal_archer", "crystal_spider", "poison_spitter"], "elite": ["stone_brute", "burrowing_worm"], "rare": ["iron_juggernaut"],
 			"features": ["Large vertical caverns", "Minecart rails and moving platforms", "Crystal chambers", "Collapsing platforms", "Underground lakes"],
 			"unlock_after": "iron_regent"},
-		{"id": "cursed_forest", "index": 2, "name": "The Cursed Forest", "subtitle": "The Green Silence", "boss": "hollow_stag",
+		{"id": "gloomroot_warrens", "index": 2, "name": "The Gloomroot Warrens", "subtitle": "Where the Roots Remember Hunger", "boss": "gloomroot_matriarch",
+			"desc": "A breathing labyrinth of roots and glowing fungus beneath the mines. Low cavern ceilings, hanging root roofs, spore-lit pools and hungry things that bloom in the dark.",
+			"color": Color("#69b07a"), "accent": Color("#c8e06a"), "bg": "r7", "tiles": "tiles_r6", "music": "region3",
+			"hazard": "poison", "lore": "major_warrens", "ambience": "fireflies", "depth": 3.0,
+			"layout": ["start", "cave_mouth", "root_hollow", "vertical_down", "cavern", "checkpoint", "elite", "crystal_grotto", "split", "antechamber"],
+			"enemies": ["cave_crawler", "thorn_stalker", "poison_spitter", "shadow_bat", "corrupted_druid", "phantom_wolf", "forest_wraith", "root_guardian", "explosive_miner"],
+			"ranged": ["poison_spitter", "corrupted_druid"], "elite": ["root_guardian", "phantom_wolf", "stone_brute"], "rare": ["mimic_chest"],
+			"features": ["Hanging root ceilings and fungal caves", "Spore-lit pools", "Root-choked tunnels", "Hidden fungus vaults", "A breathing warren heart"],
+			"unlock_after": "buried_titan"},
+		{"id": "cursed_forest", "index": 3, "name": "The Cursed Forest", "subtitle": "The Green Silence", "boss": "hollow_stag",
 			"desc": "A corrupted forest of tall trees, branch paths, poisonous pools, hidden shrines and root-choked caves.",
 			"color": Color("#7dab6e"), "accent": Color("#b07ad9"), "bg": "r3", "tiles": "tiles_r3", "music": "region3",
-			"hazard": "poison", "lore": "major_forest", "ambience": "fireflies", "depth": 3.0,
+			"hazard": "poison", "lore": "major_forest", "ambience": "fireflies", "depth": 4.0,
 			"layout": ["start", "split", "cavern", "bridge", "checkpoint", "elite", "vertical_up", "ruins", "antechamber"],
 			"enemies": ["thorn_stalker", "phantom_wolf", "shadow_bat", "corrupted_druid", "root_guardian", "forest_wraith", "poison_spitter"],
 			"ranged": ["corrupted_druid", "poison_spitter"], "elite": ["root_guardian", "phantom_wolf"], "rare": ["mimic_chest"],
 			"features": ["Tall trees and branch platforming", "Poisonous pools", "Hidden shrines", "Abandoned camps", "Secret paths through roots"],
-			"unlock_after": "buried_titan"},
-		{"id": "sunken_cathedral", "index": 3, "name": "The Sunken Cathedral", "subtitle": "A Prayer Underwater", "boss": "silent_saint",
+			"unlock_after": "gloomroot_matriarch"},
+		{"id": "sunken_cathedral", "index": 4, "name": "The Sunken Cathedral", "subtitle": "A Prayer Underwater", "boss": "silent_saint",
 			"desc": "A ruined religious city fallen underground: flooded hallways, ancient bells, broken stained glass, vertical towers and hidden crypts.",
 			"color": Color("#6f8ebf"), "accent": Color("#e0bd6a"), "bg": "r4", "tiles": "tiles_r4", "music": "region4",
-			"hazard": "holywater", "lore": "major_cathedral", "ambience": "rain", "depth": 4.0,
+			"hazard": "holywater", "lore": "major_cathedral", "ambience": "rain", "depth": 5.0,
 			"layout": ["start", "ruins", "vertical_up", "bridge", "checkpoint", "elite", "vertical_down", "gauntlet", "antechamber"],
 			"enemies": ["drowned_knight", "bell_wraith", "drowned_priest", "flying_eye", "corrupted_paladin", "bone_crusher", "healing_cultist"],
 			"ranged": ["bell_wraith", "drowned_priest", "flying_eye"], "elite": ["corrupted_paladin", "bone_crusher"], "rare": ["mimic_chest"],
 			"features": ["Large flooded cathedral", "Flooded hallways", "Ancient bells", "Broken stained glass", "Vertical towers and hidden crypts"],
 			"unlock_after": "hollow_stag"},
-		{"id": "ashen_citadel", "index": 4, "name": "The Ashen Citadel", "subtitle": "The Last Gate Before the Flame", "boss": "eternal_warden",
+		{"id": "frostveil_depths", "index": 5, "name": "The Frostveil Depths", "subtitle": "What the Cold Remembers", "boss": "rimewrought_colossus",
+			"desc": "Frozen caverns and iced-over cloisters beneath the cathedral. Pale blue tunnels, brittle bridges, frozen lakes and a silence cold enough to keep old oaths alive.",
+			"color": Color("#7fb6d9"), "accent": Color("#c8f2ff"), "bg": "r8", "tiles": "tiles_r7", "music": "region2",
+			"hazard": "abyss", "lore": "major_depths", "ambience": "dust", "depth": 6.0,
+			"layout": ["start", "frozen_hollow", "crystal_grotto", "vertical_up", "cave_mouth", "checkpoint", "elite", "bridge", "gauntlet", "antechamber"],
+			"enemies": ["drowned_knight", "drowned_priest", "flying_eye", "bell_wraith", "crystal_spider", "crystal_archer", "stone_brute", "corrupted_paladin", "bone_crusher", "void_assassin"],
+			"ranged": ["drowned_priest", "flying_eye", "bell_wraith", "crystal_archer", "crystal_spider"], "elite": ["corrupted_paladin", "bone_crusher", "stone_brute", "drowned_knight"], "rare": ["healing_cultist"],
+			"features": ["Frozen cavern halls", "Icy lakes and brittle bridges", "Rime-crusted crystal grottos", "Frozen choir cloisters", "The Colossus's frozen nave"],
+			"unlock_after": "silent_saint"},
+		{"id": "ashen_citadel", "index": 6, "name": "The Ashen Citadel", "subtitle": "The Last Gate Before the Flame", "boss": "eternal_warden",
 			"desc": "The final enormous fortress: lava chambers, broken royal halls, ancient laboratories, war-torn battlements and corrupted flame chambers.",
 			"color": Color("#c46a54"), "accent": Color("#ff9a45"), "bg": "r5", "tiles": "tiles_r5", "music": "region5",
-			"hazard": "lava", "lore": "major_citadel", "ambience": "embers", "depth": 5.0,
+			"hazard": "lava", "lore": "major_citadel", "ambience": "embers", "depth": 7.0,
 			"layout": ["start", "gauntlet", "bridge", "vertical_up", "checkpoint", "elite", "ruins", "split", "antechamber"],
 			"enemies": ["elite_ash_guard", "flame_brute", "void_assassin", "corrupted_mage", "flame_golem", "void_runner", "blood_leaper", "necromancer", "shield_captain", "corrupted_guardian", "flame_mage", "void_caster"],
 			"ranged": ["corrupted_mage", "flame_mage", "void_caster", "necromancer"], "elite": ["flame_golem", "corrupted_guardian", "shield_captain", "necromancer"], "rare": [],
 			"features": ["Lava chambers", "Broken royal halls", "Ancient laboratories", "War-torn battlements", "Corrupted flame chambers"],
-			"unlock_after": "silent_saint"},
+			"unlock_after": "rimewrought_colossus"},
 	]
 	REGION_BY_ID.clear()
 	for r in REGIONS:
@@ -724,12 +757,16 @@ func _build_lore() -> void:
 		_lore("minor_merchant", "Vesper's Ledger", "Vesper claims to have sold rope to the men who hanged the last tax collector, and bandages to the ones who mourned him. 'A market,' she says, 'is the only kingdom that never falls.'", "minor", "", "merchant"),
 		_lore("minor_bonekeeper", "Morgrave's Ledger", "The Bonekeeper counts every soul that passes through the Sanctuary. She refuses to say what the number is for. 'When it is high enough,' she says, 'you will know.'", "minor", "", "bonekeeper"),
 		_lore("minor_blacksmith", "Orla's Forge", "Orla remembers forging the Iron Regent's crown. She does not remember agreeing to. 'Metal keeps promises better than people,' she says, 'so I only work with metal now.'", "minor", "", "blacksmith"),
+		_lore("major_warrens", "The Roots That Drink", "When the mines broke into the old roots, the Flame's hunger leaked into the soil. The Matriarch — first gardener of Elarion — bound her own body into the warren to drink the blight before it could reach the forest. Every glowing spore is a poison she has taken so that the trees above might stand one more season. The Cursed Forest is not dying by accident. It is dying because she is still holding it together.", "major", "gloomroot_warrens", "tablet"),
+		_lore("major_depths", "The Frozen Oath", "The Colossus was carved to keep the cathedral's last clean reservoir from being drunk dry by the dying city. When the Flame's heat retreated, it froze its own heart to keep the water pure and the road to the Citadel barred to the unworthy. It has forgotten warmth, not duty. Under the ice, its core still beats once a year, when the bells above fall silent.", "major", "frostveil_depths", "tablet"),
 		_lore("major_fallen", "The Regent's Last Decree", "Let it be known: the Regent did not usurp the throne. When the court turned on itself, he sealed the Eternal Flame's outer gates to keep the madness from spreading. He has guarded an empty throne ever since, because there was no one left to guard it for. The first crack in the kingdom was not made by an enemy. It was made from the inside.", "major", "fallen", "tablet"),
 		_lore("major_mines", "What Sleeps Beneath", "The Buried Titan was the first Guardian, carved to hold the foundations of Elarion. The Eternal Flame fed on his devotion for a thousand years. It was not hatred that turned him to stone and crystal. It was hunger — the Flame's. He still guards the root of the world, and he still believes the kingdom is worth it.", "major", "hollow_mines", "tablet"),
 		_lore("major_forest", "The Stag's Bargain", "When the blight came, the Stag offered the forest's roots to drink the poison and keep the kingdom's soil alive. The forest agreed. Now every tree is sick, every creature is hungry, and the Stag cannot die until the last root lets go. It no longer remembers why it suffers. Only that it must.", "major", "cursed_forest", "tablet"),
 		_lore("major_cathedral", "The Silent Prayer", "The Saint prayed for the Flame to reveal its purpose. Every prayer was answered — by the voices of everyone the Flame had ever consumed. She took a vow of silence so that she would not pass the answer on. The cathedral flooded when the choir drowned themselves to stop the singing. The Flame has been lonely ever since.", "major", "sunken_cathedral", "tablet"),
 		_lore("major_citadel", "The Warden's Oath", "The Warden knows the truth: the Shattering was not an accident. The Eternal Flame is a cycle. It gathers the lives of a kingdom, spends them to hold death back, and when the vessel is empty it breaks — so that it can be lit again by fresh hands. The Warden's oath is not to protect the Flame. It is to protect the kingdom from whoever tries to end that cycle without a better answer.", "major", "ashen_citadel", "tablet"),
 		_lore("minor_regent", "The Iron Regent", "He was the last minister of the royal household, not a king. The crown was forged for him by Orla at his own command, so that the guards would still obey someone. It worked. He has not taken it off since.", "minor", "", "boss:iron_regent"),
+		_lore("minor_matriarch", "The Gloomroot Matriarch", "The Matriarch was the first gardener of Elarion. She taught the kingdom's roots to drink clean water and, later, to drink poison. Her antlers hold every season the warren has outlived. When they break, the roots finally exhale — and somewhere above, a poisoned tree remembers how to bloom.", "minor", "", "boss:gloomroot_matriarch"),
+		_lore("minor_colossus", "The Rimewrought Colossus", "It asked to be forgotten. The builders carved its face last, so it would not have to watch the city drink. It guards the road to the Citadel now, and every year the ice grows a little thicker around the words it can no longer say.", "minor", "", "boss:rimewrought_colossus"),
 		_lore("minor_titan", "The Buried Titan", "Crystals grow where the Titan's wounds have healed. The miners call them 'tears of the mountain' and mine them anyway. He lets them. He has always let them.", "minor", "", "boss:buried_titan"),
 		_lore("minor_stag", "The Hollow Stag", "The stag's antlers are older than the kingdom. Each branch holds a season the forest remembers. When you cut it down, spring does not return — only a quieter autumn.", "minor", "", "boss:hollow_stag"),
 		_lore("minor_saint", "The Silent Saint", "The bells were cast from melted-down swords given up by the first pilgrims. They ring only for the drowned. When you heard them, you were already knee-deep in the nave.", "minor", "", "boss:silent_saint"),
@@ -747,10 +784,35 @@ func major_lore_for_region(region_id: String) -> String:
 	match region_id:
 		"fallen": return "major_fallen"
 		"hollow_mines": return "major_mines"
+		"gloomroot_warrens": return "major_warrens"
 		"cursed_forest": return "major_forest"
 		"sunken_cathedral": return "major_cathedral"
+		"frostveil_depths": return "major_depths"
 		"ashen_citadel": return "major_citadel"
 	return ""
+
+
+func major_lore_total() -> int:
+	var n := 0
+	for lid in LORE_ORDER:
+		if str(LORE[lid].get("kind", "")) == "major":
+			n += 1
+	return n
+
+
+func boss_lore_id(boss_id: String) -> String:
+	match boss_id:
+		"iron_regent": return "minor_regent"
+		"buried_titan": return "minor_titan"
+		"gloomroot_matriarch": return "minor_matriarch"
+		"hollow_stag": return "minor_stag"
+		"silent_saint": return "minor_saint"
+		"rimewrought_colossus": return "minor_colossus"
+		"eternal_warden": return "minor_warden"
+		"flame_devourer": return "minor_flame_devourer"
+		"forgotten_king": return "minor_forgotten_king"
+		"shattered_soul": return "minor_shattered_soul"
+	return "minor_" + boss_id
 
 
 # ---------------------------------------------------------------------------
@@ -768,7 +830,7 @@ func _build_endings() -> void:
 			"text": "You take the crown of cinders from the Forgotten King's ashes and sit upon the Heart's empty throne. The Eternal Flame kneels to you — not because you are stronger, but because you understand what it is.\n\nFrom this day, the Ashenbound walks the ruined kingdom as its warden. Those who come seeking the Heart find a figure in blackened plate waiting for them, and a choice that is at least honest.\n\nCenturies from now, another ember will stand before your throne. You hope they will hate you enough to do better.",
 			"unlock_skin": "flameforged", "color": Color("#ff8b5a")},
 		"truth": {"id": "truth", "title": "ENDING IV — THE UNBOUND TRUTH", "subtitle": "The Shattered Soul is whole, and so are you.",
-			"text": "The Shattered Soul shatters — and does not scatter. Its shards turn slowly around you like a constellation remembering its shape. All five pages of the truth burn in your chest, and for the first time, the Eternal Flame has nothing left to hide.\n\nYou do not rekindle it. You do not destroy it. You open it like a hand.\n\nThe fire that made Elarion a cage becomes a hearth that anyone may leave. Death returns, unremarkable and kind. The Ashenbound takes off the hood, and beneath it is only a person — free to rest, and free to choose the next morning.\n\nIn the Sanctuary, the Flame Child is gone. In her place, a small blue coal sits on the brazier, keeping the last watch of a story that has finally stopped repeating itself.",
+			"text": "The Shattered Soul shatters — and does not scatter. Its shards turn slowly around you like a constellation remembering its shape. All seven pages of the truth burn in your chest, and for the first time, the Eternal Flame has nothing left to hide.\n\nYou do not rekindle it. You do not destroy it. You open it like a hand.\n\nThe fire that made Elarion a cage becomes a hearth that anyone may leave. Death returns, unremarkable and kind. The Ashenbound takes off the hood, and beneath it is only a person — free to rest, and free to choose the next morning.\n\nIn the Sanctuary, the Flame Child is gone. In her place, a small blue coal sits on the brazier, keeping the last watch of a story that has finally stopped repeating itself.",
 			"unlock_skin": "voidborn", "color": Color("#e0c8ff")},
 	}
 

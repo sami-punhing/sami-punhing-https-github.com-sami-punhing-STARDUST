@@ -46,12 +46,17 @@ static func generate(region_id: String, seed_val: int, mode: String = "region") 
 			var tmp = interior[i]
 			interior[i] = interior[j]
 			interior[j] = tmp
-		# optional extra room from a pool of generic hand-designed sections
+		# optional extra rooms: a generic section and a cavern section for longer, cave-heavy levels
 		var extras: Array = ["bridge", "split", "vertical_up", "vertical_down", "elite", "gauntlet", "cavern", "ruins"]
-		if rng.randf() < 0.65:
+		if rng.randf() < 0.7:
 			var ex: String = str(extras[rng.randi_range(0, extras.size() - 1)])
 			var ins: int = rng.randi_range(0, interior.size())
 			interior.insert(ins, ex)
+		var cave_extras: Array = ["cave_mouth", "root_hollow", "crystal_grotto", "frozen_hollow"]
+		if rng.randf() < 0.72:
+			var cx: String = str(cave_extras[rng.randi_range(0, cave_extras.size() - 1)])
+			var cins: int = rng.randi_range(0, interior.size())
+			interior.insert(cins, cx)
 		section_names = [layout[0]]
 		section_names.append_array(interior)
 		section_names.append(layout[layout.size() - 1])
@@ -398,6 +403,10 @@ static func _add_decor_props(out: Dictionary, rng: RandomNumberGenerator, cinder
 		theme_props = [18, 13, 14, 31, 12, 11, 5]
 	elif region_id == "hollow_mines":
 		theme_props = [12, 22, 23, 19, 32, 5, 20]
+	elif region_id == "gloomroot_warrens":
+		theme_props = [18, 13, 14, 31, 12, 11, 23]
+	elif region_id == "frostveil_depths":
+		theme_props = [16, 17, 10, 29, 32, 19, 20]
 	else:
 		theme_props = [10, 9, 19, 11, 20, 15, 5]
 	for si in range(1, out.sections.size() - 1):

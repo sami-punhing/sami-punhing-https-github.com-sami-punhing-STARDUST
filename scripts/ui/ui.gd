@@ -66,11 +66,11 @@ class MapCanvas extends Control:
 
 	func _draw_world(w: float, h: float) -> void:
 		var regions: Array = DB.REGIONS
-		var y0: float = 58.0
-		var rh: float = 64.0
-		var gap: float = 9.0
-		_ftxt(Vector2(24, 38), "ELARION — THE FALLEN KINGDOM", 22, Color("#ffe6b8"), true)
-		_ftxt(Vector2(w - 24, 38), "World Map", 14, Color(0.75, 0.7, 0.64), false, HORIZONTAL_ALIGNMENT_RIGHT, 0.0)
+		var y0: float = 46.0
+		var rh: float = 44.0
+		var gap: float = 5.0
+		_ftxt(Vector2(24, 32), "ELARION — THE FALLEN KINGDOM", 20, Color("#ffe6b8"), true)
+		_ftxt(Vector2(w - 24, 32), "World Map", 13, Color(0.75, 0.7, 0.64), false, HORIZONTAL_ALIGNMENT_RIGHT, 0.0)
 		for i in range(regions.size()):
 			var r: Dictionary = regions[i]
 			var unlocked: bool = r.id in profile_ref.unlocked_regions
@@ -78,27 +78,27 @@ class MapCanvas extends Control:
 			var cy: float = y0 + i * (rh + gap)
 			draw_rect(Rect2(24, cy, w - 48, rh), Color(0.1, 0.085, 0.14, 0.9))
 			draw_rect(Rect2(24, cy, 5, rh), r.color if unlocked else Color(0.3, 0.3, 0.35))
-			_ftxt(Vector2(44, cy + 25), str(r.name), 18, Color("#ffe6b8") if unlocked else Color(0.5, 0.48, 0.46), true)
-			_ftxt(Vector2(44, cy + 45), "Guardian: %s   •   %s" % [str(DB.boss(str(r.boss)).name), "Slain" if defeated else ("Unexplored" if unlocked else "Sealed")], 12, Color(0.8, 0.76, 0.7) if unlocked else Color(0.45, 0.43, 0.42), false)
+			_ftxt(Vector2(44, cy + 19), str(r.name), 15, Color("#ffe6b8") if unlocked else Color(0.5, 0.48, 0.46), true)
+			_ftxt(Vector2(44, cy + 36), "Guardian: %s   •   %s" % [str(DB.boss(str(r.boss)).name), "Slain" if defeated else ("Unexplored" if unlocked else "Sealed")], 11, Color(0.8, 0.76, 0.7) if unlocked else Color(0.45, 0.43, 0.42), false)
 			var bx: float = w - 160.0
-			_ftxt(Vector2(bx, cy + 36), "Depth %.0f" % float(r.depth), 14, r.accent if unlocked else Color(0.4, 0.4, 0.4), true, HORIZONTAL_ALIGNMENT_CENTER, 110.0)
+			_ftxt(Vector2(bx, cy + 28), "Depth %.0f" % float(r.depth), 13, r.accent if unlocked else Color(0.4, 0.4, 0.4), true, HORIZONTAL_ALIGNMENT_CENTER, 110.0)
 		# cinderheart
-		var cy2: float = y0 + regions.size() * (rh + gap) + 2.0
+		var cy2: float = y0 + regions.size() * (rh + gap) + 1.0
 		var c_unlocked: bool = profile_ref.cinderheart_unlocked
 		draw_rect(Rect2(24, cy2, w - 48, rh), Color(0.18, 0.09, 0.07, 0.92))
 		draw_rect(Rect2(24, cy2, 5, rh), Color("#ff8b3a") if c_unlocked else Color(0.3, 0.25, 0.25))
-		_ftxt(Vector2(44, cy2 + 25), "The Cinderheart", 18, Color("#ffd9b0") if c_unlocked else Color(0.5, 0.46, 0.44), true)
-		_ftxt(Vector2(44, cy2 + 45), "Beyond the Ashen Citadel — the Eternal Flame's chamber, its two keepers and the Mirror Gate.", 12, Color(0.82, 0.74, 0.66) if c_unlocked else Color(0.45, 0.42, 0.4), false)
+		_ftxt(Vector2(44, cy2 + 19), "The Cinderheart", 15, Color("#ffd9b0") if c_unlocked else Color(0.5, 0.46, 0.44), true)
+		_ftxt(Vector2(44, cy2 + 36), "Beyond the Ashen Citadel — the Eternal Flame's chamber, its two keepers and the Mirror Gate.", 11, Color(0.82, 0.74, 0.66) if c_unlocked else Color(0.45, 0.42, 0.4), false)
 		var bx2: float = w - 160.0
-		_ftxt(Vector2(bx2, cy2 + 36), "The End", 14, Color("#ff8b3a") if c_unlocked else Color(0.4, 0.4, 0.4), true, HORIZONTAL_ALIGNMENT_CENTER, 110.0)
-		_ftxt(Vector2(24, h - 24), "Endings discovered: %d / 4     Guardians slain: %d / 8     Lore: %d / 20" % [profile_ref.endings_seen.size(), profile_ref.bosses_defeated.size(), profile_ref.lore_found.size()], 13, Color(0.82, 0.76, 0.66), false)
+		_ftxt(Vector2(bx2, cy2 + 28), "The End", 13, Color("#ff8b3a") if c_unlocked else Color(0.4, 0.4, 0.4), true, HORIZONTAL_ALIGNMENT_CENTER, 110.0)
+		_ftxt(Vector2(24, h - 24), "Endings discovered: %d / 4     Guardians slain: %d / %d     Lore: %d / %d" % [profile_ref.endings_seen.size(), profile_ref.bosses_defeated.size(), DB.BOSSES.size(), profile_ref.lore_found.size(), DB.LORE_ORDER.size()], 13, Color(0.82, 0.76, 0.66), false)
 		# pulsing marker on the next unlocked, undefeated region
 		for i in range(regions.size()):
 			var r2: Dictionary = regions[i]
 			if r2.id in profile_ref.unlocked_regions and not profile_ref.boss_was_defeated(str(r2.boss)):
-				var py: float = y0 + i * (rh + gap) + 32.0
-				var px: float = w - 202.0 + sin(t_acc * 4.0) * 3.0
-				draw_colored_polygon([Vector2(px, py - 8), Vector2(px + 10, py), Vector2(px, py + 8), Vector2(px - 10, py)], Color("#ffd36b"))
+				var py: float = y0 + i * (rh + gap) + 22.0
+				var px: float = w - 196.0 + sin(t_acc * 4.0) * 3.0
+				draw_colored_polygon([Vector2(px, py - 7), Vector2(px + 8, py), Vector2(px, py + 7), Vector2(px - 8, py)], Color("#ffd36b"))
 				break
 
 	func _draw_region(w: float, h: float) -> void:
@@ -562,7 +562,7 @@ func _build_title() -> void:
 	_label("THE LAST HEARTH", 814, 186, 360, 14, Color("#c9a875"), true)
 	var y: float = 268.0
 	if created:
-		_label("Souls %d   •   Essences %d   •   Guardians %d / 8" % [Profile.souls, Profile.essences, Profile.bosses_defeated.size()], 814, 232, 360, 13, Color(0.75, 0.7, 0.63), false)
+		_label("Souls %d   •   Essences %d   •   Guardians %d / %d" % [Profile.souls, Profile.essences, Profile.bosses_defeated.size(), DB.BOSSES.size()], 814, 232, 360, 13, Color(0.75, 0.7, 0.63), false)
 		_button("CONTINUE", 814, y, 352, 46, func(): main.on_title_continue(), true, COL_GOLD, null, 19)
 		y += 56.0
 		_button("NEW PILGRIMAGE", 814, y, 352, 46, func(): set_screen("confirm_new"), true, COL_ACCENT)
@@ -577,7 +577,7 @@ func _build_title() -> void:
 	y += 52.0
 	_button("QUIT", 814, y, 352, 44, func(): main.quit_game())
 	# footer
-	_label("WASD move  •  Space jump  •  Shift dash  •  J attack  •  K heavy  •  L parry  •  R special  •  T ultimate", 40, 688, 1100, 13, Color(0.7, 0.66, 0.6), false)
+	_label("WASD move  •  Space jump  •  Shift roll / air dash  •  J attack  •  K heavy  •  L parry  •  R special  •  T ultimate", 40, 688, 1100, 13, Color(0.7, 0.66, 0.6), false)
 	if created and Profile.quest_knight == 1:
 		_label("Ser Carrow's banner still waits in the ruins.", 814, 582, 360, 13, Color(0.9, 0.8, 0.62), false, true, 24.0)
 
@@ -602,7 +602,7 @@ func _build_credits() -> void:
 	_label("— The Guardians —", 300, 366, 680, 17, Color("#ffd36b"), true)
 	_label("The Iron Regent   •   The Buried Titan   •   The Hollow Stag   •   The Silent Saint\nThe Eternal Warden   •   The Flame Devourer   •   The Forgotten King   •   The Shattered Soul", 300, 396, 680, 15, COL_TEXT, false, true, 60.0)
 	_label("— Design —", 300, 464, 680, 17, Color("#ffd36b"), true)
-	_label("Fluid platforming with coyote time, jump buffering, wall jumps, ledge grabs and air dashes. 25 weapons with unique movesets, 6 rarity tiers, 11 modifiers, 39 enemies, 8 bosses, 5 regions + the Cinderheart, 8 mix-and-match armor sets, 10 weapon skins, 4 endings.", 300, 494, 680, 15, COL_TEXT, false, true, 100.0)
+	_label("Fluid platforming with coyote time, jump buffering, wall jumps, ledge grabs, rolling ground dodges and air dashes. 25 weapons with unique movesets, 6 rarity tiers, 11 modifiers, 39 enemies, 10 bosses, 7 regions + the Cinderheart, 8 mix-and-match armor sets, 10 weapon skins, 4 endings, and an Ember Fever kill-chain for souls and healing.", 300, 494, 680, 15, COL_TEXT, false, true, 100.0)
 	_button("Back", 560, 600, 360, 36, func(): open_title())
 
 
@@ -610,7 +610,7 @@ func _build_intro() -> void:
 	_bg("res://assets/sprites/bg_sanctuary.png", 0.62)
 	_panel(240, 104, 800, 512, 0.9)
 	_label("THE EMBER WAKES", 280, 132, 720, 36, Color("#ffe2b0"), true, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
-	_label("Elarion is dying.\n\nWhen the Eternal Flame shattered, the dead rose, the land curdled, and the last guardians forgot their oaths. You are the Ashenbound — a soldier pulled back from the dark by a coal that still burns inside your chest, carrying no memories and one stubborn refusal: not to go out.\n\nThe Sanctuary is the last safe hearth. Six survivors keep it. Beyond its waygate lie five ruined regions, eight guardians, and the truth of what the Flame really is.\n\nEvery death returns you here. The world reshuffles. The flame keeps burning.", 310, 194, 660, 17, COL_TEXT, false, true, 326.0)
+	_label("Elarion is dying.\n\nWhen the Eternal Flame shattered, the dead rose, the land curdled, and the last guardians forgot their oaths. You are the Ashenbound — a soldier pulled back from the dark by a coal that still burns inside your chest, carrying no memories and one stubborn refusal: not to go out.\n\nThe Sanctuary is the last safe hearth. Six survivors keep it. Beyond its waygate lie seven ruined regions, ten guardians, and the truth of what the Flame really is.\n\nEvery death returns you here. The world reshuffles. The flame keeps burning.", 310, 194, 660, 17, COL_TEXT, false, true, 326.0)
 	_button("Wake in the Sanctuary", 460, 544, 360, 46, func(): main.on_intro_done(), true, COL_GOLD, null, 18)
 
 
@@ -667,7 +667,7 @@ func _build_settings() -> void:
 	# controls summary
 	_label("CONTROLS", 190, y, 300, 14, Color("#c9a875"), true)
 	y += 24.0
-	_label("Move: A/D or ←/→   Jump: Space   Dash: Shift/C   Attack: J / LMB   Heavy: K / RMB (hold to charge)\nParry: L   Special: R   Ultimate: T   Heal: Q/F   Interact: E   Swap weapon: X\nInventory: I   Map: M   Quests: Tab   Pause: Esc   Gamepad supported", 190, y, 900, 13, Color(0.78, 0.75, 0.7), false, true, 70.0)
+	_label("Move: A/D or ←/→   Jump: Space   Roll / Air Dash: Shift or C   Attack: J / LMB   Heavy: K / RMB (hold to charge)\nParry: L   Special: R   Ultimate: T   Heal: Q/F   Interact: E   Swap weapon: X\nInventory: I   Map: M   Quests: Tab   Pause: Esc   Gamepad supported", 190, y, 900, 13, Color(0.78, 0.75, 0.7), false, true, 70.0)
 	_button("Back", 560, 624, 360, 40, func(): _settings_back())
 
 
@@ -731,34 +731,36 @@ func open_settings(prev: String = "title") -> void:
 # ===========================================================================
 func _build_region_select() -> void:
 	_bg("res://assets/sprites/bg_sanctuary.png", 0.72)
-	_label("THE WAYGATE", 70, 40, 700, 36, Color("#ffe2b0"), true)
-	_label("Choose where the Ashenbound walks next. Each region's guardian seals the one beyond it.", 72, 88, 1000, 15, Color(0.8, 0.76, 0.68), false)
+	_label("THE WAYGATE", 44, 18, 700, 30, Color("#ffe2b0"), true)
+	_label("Choose where the Ashenbound walks next. Each region's guardian seals the one beyond it.", 46, 62, 1100, 13, Color(0.8, 0.76, 0.68), false)
 	var infos: Array = data.get("regions", [])
 	var idx: int = 0
 	for info in infos:
-		var col: int = idx % 2
-		var row: int = int(idx / 2)
-		var x: float = 60.0 + col * 590.0
-		var y: float = 110.0 + row * 184.0
+		var col: int = idx % 3
+		var row: int = int(idx / 3)
+		var x: float = 42.0 + col * 402.0
+		var y: float = 80.0 + row * 176.0
 		var locked: bool = bool(info.locked)
 		var r: Dictionary = DB.region(str(info.id))
-		_panel(x, y, 570, 176, 0.92, Color(0.55, 0.45, 0.3) if not locked else Color(0.32, 0.3, 0.34))
-		_label(str(info.name), x + 20, y + 12, 400, 21, Color("#ffe6b8") if not locked else Color(0.55, 0.52, 0.5), true)
+		_panel(x, y, 392, 172, 0.92, Color(0.55, 0.45, 0.3) if not locked else Color(0.32, 0.3, 0.34))
+		_label(str(info.name), x + 14, y + 6, 270, 18, Color("#ffe6b8") if not locked else Color(0.55, 0.52, 0.5), true, true, 30.0)
 		var status: String = "Locked" if locked else ("Cleared" if bool(info.get("cleared", false)) else "Open")
-		_label(status, x + 420, y + 16, 130, 14, COL_GREEN if status == "Cleared" else (COL_GOLD if status == "Open" else COL_RED), true, false, -1, HORIZONTAL_ALIGNMENT_RIGHT)
-		_label(str(info.subtitle), x + 20, y + 42, 530, 13, Color(0.8, 0.65, 0.45) if not locked else Color(0.5, 0.48, 0.48))
-		_label(str(info.desc), x + 20, y + 62, 530, 13, Color(0.85, 0.82, 0.78) if not locked else Color(0.55, 0.53, 0.52), false, true, 50.0)
-		_label("Guardian: %s   •   Depth %.0f" % [str(info.boss_name), float(info.depth)], x + 20, y + 118, 330, 13, Color(0.85, 0.78, 0.66) if not locked else Color(0.5, 0.48, 0.48))
+		_label(status, x + 286, y + 10, 94, 12, COL_GREEN if status == "Cleared" else (COL_GOLD if status == "Open" else COL_RED), true, false, -1, HORIZONTAL_ALIGNMENT_RIGHT)
+		_label(str(info.subtitle), x + 14, y + 37, 364, 12, Color(0.8, 0.65, 0.45) if not locked else Color(0.5, 0.48, 0.48), false)
+		_label(str(info.desc), x + 14, y + 53, 364, 11, Color(0.85, 0.82, 0.78) if not locked else Color(0.55, 0.53, 0.52), false, true, 40.0)
+		_label("Guardian: %s   •   Depth %.0f" % [str(info.boss_name), float(info.depth)], x + 14, y + 96, 248, 11, Color(0.85, 0.78, 0.66) if not locked else Color(0.5, 0.48, 0.48), false)
 		if locked:
-			_label(str(info.lock_text), x + 20, y + 142, 360, 12, Color(0.85, 0.55, 0.5), false)
-			_button("SEALED", x + 430, y + 130, 120, 34, Callable(), false, COL_ACCENT, null, 13)
+			var lt: String = str(info.lock_text)
+			if lt.length() > 94:
+				lt = lt.substr(0, 91) + "…"
+			_label(lt, x + 14, y + 117, 248, 10, Color(0.85, 0.55, 0.5), false, true, 34.0)
+			_button("SEALED", x + 270, y + 122, 108, 32, Callable(), false, COL_ACCENT, null, 12)
 		else:
 			var rid: String = str(info.id)
-			_button("TRAVEL", x + 400, y + 128, 150, 36, func(): main.travel_to_region(rid), true, COL_GOLD, null, 15)
+			_button("TRAVEL", x + 270, y + 122, 108, 32, func(): main.travel_to_region(rid), true, COL_GOLD, null, 13)
 		idx += 1
-	_button("Return to the Sanctuary", 60, 664, 300, 38, func(): _close_modal("region_select"))
-	_label("Souls: %d   •   Essences: %d   •   Lore: %d / %d" % [Profile.souls, Profile.essences, Profile.lore_found.size(), DB.LORE_ORDER.size()], 880, 674, 360, 14, COL_GOLD, true, false, -1, HORIZONTAL_ALIGNMENT_RIGHT)
-
+	_button("Return to the Sanctuary", 42, 650, 260, 36, func(): _close_modal("region_select"))
+	_label("Souls: %d   •   Essences: %d   •   Lore: %d / %d" % [Profile.souls, Profile.essences, Profile.lore_found.size(), DB.LORE_ORDER.size()], 900, 660, 340, 13, COL_GOLD, true, false, -1, HORIZONTAL_ALIGNMENT_RIGHT)
 
 # ===========================================================================
 # NPC DIALOG
@@ -781,7 +783,7 @@ func _npc_line(id: String) -> String:
 			return "\"Metal keeps its promises better than people,\" Orla says without looking up from the anvil. \"Bring me souls, and I'll teach your weapons new tricks. I can raise a weapon's rarity in the field too — but here, I can also wake its mastery and change its skin.\""
 		"archivist":
 			if Profile.all_major_lore():
-				return "\"You found all five pages.\" The Archivist's quill stops. \"Then you already know what the Warden knows. The Mirror Gate in the Cinderheart will show you the rest — if you can bear to look.\""
+				return "\"You found all seven pages.\" The Archivist's quill stops. \"Then you already know what the Warden knows. The Mirror Gate in the Cinderheart will show you the rest — if you can bear to look.\""
 			return "\"Every fragment of the truth is kept here,\" the Archivist says, adjusting a stack of scrolls. \"Bring me what you discover in the ruins and I will keep it safe. I also keep records of the creatures you face — one page at a time.\""
 		"vesper":
 			return "\"A market is the only kingdom that never falls,\" Vesper grins, spreading her wares on a worn pack. \"Souls are heavy. Let me take them off your hands.\""
@@ -799,7 +801,7 @@ func _npc_line(id: String) -> String:
 			if Profile.all_major_lore() and Profile.boss_was_defeated("shattered_soul"):
 				return "The Flame Child looks at you and, for the first time, does not flicker. \"You've seen it all. The cycle, the Warden, the thing behind the mirror. Now only the choice is left.\""
 			if Profile.all_major_lore():
-				return "\"You carry all five pages now. The Mirror Gate will know you.\" The Flame Child's embers drift toward the waygate. \"Beyond it waits the Shattered Soul — what the flame sees when it looks at you.\""
+				return "\"You carry all seven pages now. The Mirror Gate will know you.\" The Flame Child's embers drift toward the waygate. \"Beyond it waits the Shattered Soul — what the flame sees when it looks at you.\""
 			return "\"You keep coming back,\" the Flame Child says softly. The little fire above her head leans toward you like a curious animal. \"That's good. The kingdom isn't done with you yet.\""
 	return ""
 
@@ -986,7 +988,7 @@ func _npc_orla_skins() -> void:
 
 
 func _npc_archivist_lore() -> void:
-	_label("Lore you have found: %d / %d   •   Major truth fragments: %d / 5 (needed for the Mirror Gate)" % [Profile.lore_found.size(), DB.LORE_ORDER.size(), Profile.major_lore_count()], 438, 144, 772, 13, Color(0.8, 0.76, 0.68), false, true, 22.0)
+	_label("Lore you have found: %d / %d   •   Major truth fragments: %d / %d (needed for the Mirror Gate)" % [Profile.lore_found.size(), DB.LORE_ORDER.size(), Profile.major_lore_count(), DB.major_lore_total()], 438, 144, 772, 13, Color(0.8, 0.76, 0.68), false, true, 22.0)
 	var vb: VBoxContainer = _scroll(430, 176, 790, 464)
 	for lid in DB.LORE_ORDER:
 		var lo: Dictionary = DB.LORE[lid]
@@ -1027,7 +1029,7 @@ func _npc_archivist_bestiary() -> void:
 
 func _npc_archivist_bosses() -> void:
 	var rumor_txt: String = "Rumor active: hidden chambers and secret chests are marked on your map during the next journey." if Profile.archivist_rumor else "Purchase a rumor for 40 souls: secret chambers and hidden caches will be marked on your map for the next journey."
-	_label("Guardians defeated: %d / 8" % Profile.bosses_defeated.size(), 438, 144, 300, 13, Color(0.8, 0.76, 0.68), true)
+	_label("Guardians defeated: %d / %d" % [Profile.bosses_defeated.size(), DB.BOSSES.size()], 438, 144, 300, 13, Color(0.8, 0.76, 0.68), true)
 	_button("Buy rumor  (40 souls)", 1000, 138, 200, 32, func(): _archivist_rumor(), not Profile.archivist_rumor and Profile.souls >= 40, COL_ACCENT, null, 13)
 	var vb: VBoxContainer = _scroll(430, 180, 790, 406)
 	for bid in ["iron_regent", "buried_titan", "hollow_stag", "silent_saint", "eternal_warden", "flame_devourer", "forgotten_king", "shattered_soul"]:
@@ -1195,7 +1197,7 @@ func _build_knight_or_flame(id: String, in_field: bool) -> void:
 	else:
 		var cleared: int = Profile.main_bosses_cleared.size()
 		_card_title(vb, "THE FLAME CHILD")
-		_row_label(vb, "Guardians remembered: %d / 5     Major truth fragments: %d / 5" % [cleared, Profile.major_lore_count()], 15, Color("#ffe6c0"), true, false)
+		_row_label(vb, "Guardians remembered: %d / %d     Major truth fragments: %d / %d" % [cleared, DB.REGIONS.size(), Profile.major_lore_count(), DB.major_lore_total()], 15, Color("#ffe6c0"), true, false)
 		_sep(vb)
 		var line: String = _npc_line("flame_child")
 		_row_label(vb, line, 15, Color(0.86, 0.82, 0.76))
@@ -1207,7 +1209,7 @@ func _build_knight_or_flame(id: String, in_field: bool) -> void:
 		_button("Ask about the Eternal Flame", 0, 0, 280, 38, func(): _flame_action("ask"), true, COL_ACCENT, vb, 14)
 		_button("Ask about the endings", 0, 0, 240, 38, func(): _flame_action("endings"), true, COL_ACCENT, vb, 14)
 		_sep(vb)
-		_row_label(vb, "Listen each time you slay a new guardian to earn souls and memories. When all five major lore fragments are found and the Mirror Gate has been faced, the fourth ending opens to you.", 13, Color(0.75, 0.72, 0.66))
+		_row_label(vb, "Listen each time you slay a new guardian to earn souls and memories. When all seven major lore fragments are found and the Mirror Gate has been faced, the fourth ending opens to you.", 13, Color(0.75, 0.72, 0.66))
 
 
 func _card_title(vb: VBoxContainer, text: String) -> void:
@@ -1253,11 +1255,11 @@ func _flame_action(act: String) -> void:
 		msg = "\"The Flame was lit to keep death out of Elarion. It did. It kept everything else out, too.\" She looks toward the waygate. \"The Warden at the Citadel knows the rest. He's very old, and very tired, and he will try to kill you.\""
 	elif act == "endings":
 		if Profile.all_major_lore() and Profile.boss_was_defeated("shattered_soul"):
-			msg = "Four doors stand before you: rekindle the Flame, end it, take its throne as guardian... or, with all five pages in hand and the Shattered Soul behind you, open the Flame like a hand. The last door is the only one that was never locked."
+			msg = "Four doors stand before you: rekindle the Flame, end it, take its throne as guardian... or, with all seven pages in hand and the Shattered Soul behind you, open the Flame like a hand. The last door is the only one that was never locked."
 		elif Profile.all_major_lore():
-			msg = "Three fates are clear to you: rekindle, destroy, or become the guardian. A fourth waits behind the Mirror Gate in the Cinderheart — but only for one who carries all five pages of the truth. Face the Shattered Soul there."
+			msg = "Three fates are clear to you: rekindle, destroy, or become the guardian. A fourth waits behind the Mirror Gate in the Cinderheart — but only for one who carries all seven pages of the truth. Face the Shattered Soul there."
 		else:
-			msg = "Three fates wait at the Eternal Flame: restore it, unmake it, or take its throne. The old stories hint at a fourth — but the mirror in the Cinderheart keeps its secrets from those who have not gathered the five pages of truth."
+			msg = "Three fates wait at the Eternal Flame: restore it, unmake it, or take its throne. The old stories hint at a fourth — but the mirror in the Cinderheart keeps its secrets from those who have not gathered the seven pages of truth."
 		msg = "\"Restore the Flame, unmake it, or hold its door yourself. Those are the honest choices. And then there is the door the Flame would rather you never open.\"\n\n" + msg
 	Sfx.play("ui_click", -8.0)
 	open_npc("flame_child", bool(data.get("in_field", false)), "talk", msg)
@@ -1490,9 +1492,9 @@ func _build_map() -> void:
 	_panel(870, 84, 370, 540, 0.94)
 	if map_mode == "sanctuary":
 		_label("WHERE WILL YOU WALK?", 892, 100, 330, 17, Color("#ffe6c0"), true)
-		_label("The world of Elarion, its five regions and the Cinderheart beyond the Citadel. Slain guardians are marked; sealed paths wait for the guardian before them to fall.", 892, 132, 326, 13, Color(0.8, 0.77, 0.72), false, true, 80.0)
+		_label("The world of Elarion, its seven regions and the Cinderheart beyond the Citadel. Slain guardians are marked; sealed paths wait for the guardian before them to fall.", 892, 132, 326, 13, Color(0.8, 0.77, 0.72), false, true, 80.0)
 		_sep_line(892, 228, 326)
-		_label("Lore fragments: %d / %d\nMajor truth: %d / 5\nGuardians slain: %d / 8\nCinderheart: %s" % [Profile.lore_found.size(), DB.LORE_ORDER.size(), Profile.major_lore_count(), Profile.bosses_defeated.size(), "Open" if Profile.cinderheart_unlocked else "Sealed"], 892, 246, 326, 14, Color(0.86, 0.82, 0.76), false, true, 110.0)
+		_label("Lore fragments: %d / %d\nMajor truth: %d / %d\nGuardians slain: %d / %d\nCinderheart: %s" % [Profile.lore_found.size(), DB.LORE_ORDER.size(), Profile.major_lore_count(), DB.major_lore_total(), Profile.bosses_defeated.size(), DB.BOSSES.size(), "Open" if Profile.cinderheart_unlocked else "Sealed"], 892, 246, 326, 14, Color(0.86, 0.82, 0.76), false, true, 110.0)
 		_button("Open the Waygate", 892, 390, 326, 42, func(): _close_modal("map"); main.open_region_select(), true, COL_GOLD, null, 15)
 	else:
 		_label("CHECKPOINTS", 892, 100, 330, 17, Color("#ffe6c0"), true)
@@ -1512,7 +1514,7 @@ func _build_map() -> void:
 		_label("Objective", 892, cps_y + 12, 300, 15, Color("#ffe6c0"), true)
 		var obj: String = "Press [E] at the glowing shining door at the end of the level to return to the Sanctuary — the guardian is optional, and you need not clear every foe. In the Sanctuary, upgrade your weapons at Orla, then take the shining door on the right to the next region."
 		if bool(md.get("cinder", false)):
-			obj = "Defeat the Flame Devourer and the Forgotten King, then approach the Eternal Flame. The Mirror Gate opens only for one who carries all five truth fragments."
+			obj = "Defeat the Flame Devourer and the Forgotten King, then approach the Eternal Flame. The Mirror Gate opens only for one who carries all seven truth fragments."
 		elif not md.get("boss", {}).is_empty():
 			obj = "Find the glowing shining door at the end of the level and press [E] to return to the Sanctuary — %s is optional. Then take the shining door on the right to the next region." % str(md.boss.name)
 		_label(obj, 892, cps_y + 38, 326, 13, Color(0.82, 0.79, 0.74), false, true, 80.0)
@@ -1553,11 +1555,11 @@ func _build_quests() -> void:
 	qy += 74.0
 	# flame child
 	_label("The Flame Child's Memories", 64, qy, 400, 15, Color("#ffd36b"), true)
-	_label("Guardians remembered: %d / 5. Speak with the Flame Child after each new guardian falls. Each memory brings souls and lore." % Profile.main_bosses_cleared.size(), 64, qy + 22, 540, 13, COL_TEXT, false, true, 46.0)
+	_label("Guardians remembered: %d / %d. Speak with the Flame Child after each new guardian falls. Each memory brings souls and lore." % [Profile.main_bosses_cleared.size(), DB.REGIONS.size()], 64, qy + 22, 540, 13, COL_TEXT, false, true, 46.0)
 	qy += 76.0
 	# archivist
 	_label("The Archivist's Records", 64, qy, 400, 15, Color("#ffd36b"), true)
-	_label("Recover lore fragments (%d / %d) and open the bestiary by defeating guardians. The Mirror Gate needs all 5 major truth fragments (%d / 5); the Archivist's rumor reveals hidden chambers." % [Profile.lore_found.size(), DB.LORE_ORDER.size(), Profile.major_lore_count()], 64, qy + 22, 540, 13, COL_TEXT, false, true, 64.0)
+	_label("Recover lore fragments (%d / %d) and open the bestiary by defeating guardians. The Mirror Gate needs all %d major truth fragments (%d / %d); the Archivist's rumor reveals hidden chambers." % [Profile.lore_found.size(), DB.LORE_ORDER.size(), DB.major_lore_total(), Profile.major_lore_count(), DB.major_lore_total()], 64, qy + 22, 540, 13, COL_TEXT, false, true, 64.0)
 	qy += 92.0
 	# cinderheart
 	_label("The Eternal Flame", 64, qy, 400, 15, Color("#ffd36b"), true)
@@ -1579,7 +1581,7 @@ func _build_quests() -> void:
 		_label(("◆ " if seen else "◇ ") + str(e.title), 64, qy, 540, 13, Color(e.color) if seen else Color(0.66, 0.63, 0.6), true, false)
 		qy += 22.0
 		if eid == "truth" and not seen:
-			_label("Requires all 5 truth fragments and the Shattered Soul.", 84, qy - 2, 520, 12, Color(0.72, 0.55, 0.52), false)
+			_label("Requires all %d truth fragments and the Shattered Soul." % DB.major_lore_total(), 84, qy - 2, 520, 12, Color(0.72, 0.55, 0.52), false)
 			qy += 20.0
 	# right : summary stats
 	_label("RECORDS", 674, 96, 300, 18, Color("#ffe6c0"), true)
@@ -1656,7 +1658,7 @@ func _build_lore() -> void:
 	_panel(270, 110, 740, 500, 0.96, COL_GOLD if major else Color(0.5, 0.55, 0.65))
 	_icon_rect(24, 300, 134, 38.0, Color(1, 1, 1, 1))
 	_label("LORE FRAGMENT", 350, 140, 400, 13, Color(0.72, 0.68, 0.63), true)
-	_label("MAJOR TRUTH  •  %d / 5" % Profile.major_lore_count() if major else "Fragment  •  %d / %d collected" % [Profile.lore_found.size(), DB.LORE_ORDER.size()], 700, 140, 280, 13, COL_GOLD if major else Color(0.72, 0.68, 0.63), true, false, -1, HORIZONTAL_ALIGNMENT_RIGHT)
+	_label("MAJOR TRUTH  •  %d / %d" % [Profile.major_lore_count(), DB.major_lore_total()] if major else "Fragment  •  %d / %d collected" % [Profile.lore_found.size(), DB.LORE_ORDER.size()], 700, 140, 280, 13, COL_GOLD if major else Color(0.72, 0.68, 0.63), true, false, -1, HORIZONTAL_ALIGNMENT_RIGHT)
 	_label(str(lo.title), 300, 176, 680, 27, Color("#ffe6c0") if major else Color("#dfe8ff"), true)
 	var region_txt: String = ""
 	if str(lo.region) != "":
@@ -1840,7 +1842,7 @@ func open_ending_choice(options: Array) -> void:
 func _build_ending_choice() -> void:
 	_dim(0.82)
 	_label("THE ETERNAL FLAME", 0, 46, 1280, 38, Color("#ffe2b0"), true, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
-	_label("The flame waits in the brazier, older than the kingdom and very tired. You carry all five pages of the truth: the Flame is a cycle that spends lives to hold death back, and breaks when the vessel empties. What happens next is yours to decide.", 240, 100, 800, 15, Color(0.85, 0.81, 0.75), false, true, 68.0, HORIZONTAL_ALIGNMENT_CENTER)
+	_label("The flame waits in the brazier, older than the kingdom and very tired. You carry all seven pages of the truth: the Flame is a cycle that spends lives to hold death back, and breaks when the vessel empties. What happens next is yours to decide.", 240, 100, 800, 15, Color(0.85, 0.81, 0.75), false, true, 68.0, HORIZONTAL_ALIGNMENT_CENTER)
 	var options: Array = data.get("options", [])
 	var n: int = options.size()
 	var card_w: float = 290.0
@@ -1972,6 +1974,7 @@ func _build_death() -> void:
 		["Guardians felled", str(int(s.get("bosses", 0)))],
 		["Damage taken", "%d" % int(round(float(s.get("damage_taken", 0.0))))],
 		["Time in the region", "%d:%02d" % [int(float(s.get("time", 0.0)) / 60.0), int(float(s.get("time", 0.0))) % 60]],
+		["Best Ember Fever", "x%d" % int(s.get("best_fever", 0))],
 	]
 	for rw in rows:
 		_label(str(rw[0]), 442, y, 260, 15, Color(0.8, 0.76, 0.72), false)
@@ -2011,7 +2014,7 @@ func _build_ending() -> void:
 		note += "  (New!)"
 	_label("Ending recorded: %d / 4     %s" % [Profile.endings_seen.size(), note], 250, 534, 780, 13, COL_GOLD, false, false, -1, HORIZONTAL_ALIGNMENT_CENTER)
 	if eid != "truth" and not ("truth" in Profile.endings_seen):
-		_label("One ending still waits behind the Mirror Gate, for those who gather all five truth fragments.", 250, 560, 780, 12, Color(0.68, 0.66, 0.62), false, true, 24.0, HORIZONTAL_ALIGNMENT_CENTER)
+		_label("One ending still waits behind the Mirror Gate, for those who gather all seven truth fragments.", 250, 560, 780, 12, Color(0.68, 0.66, 0.62), false, true, 24.0, HORIZONTAL_ALIGNMENT_CENTER)
 	_button("Return to the Sanctuary", 470, 604, 340, 42, func(): _ending_done(), true, col, null, 16)
 
 

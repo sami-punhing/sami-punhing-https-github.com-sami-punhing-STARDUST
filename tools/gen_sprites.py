@@ -97,6 +97,10 @@ REGION_PAL = {
             crack="#101a2a", accent="#c9a45a", spec="#3f5370"),
     5: dict(base="#382c33", dark="#1d151a", light="#53414a", hi="#7d5e63", top="#6b4c4e", top_hi="#966c64",
             crack="#120c10", accent="#ff7a30", spec="#46343a"),
+    6: dict(base="#294236", dark="#122119", light="#3c5f4a", hi="#739f7b", top="#547c5c", top_hi="#8ebc8c",
+            crack="#0a140f", accent="#b9df5e", spec="#335446"),
+    7: dict(base="#3d5773", dark="#1a2a3e", light="#587b9c", hi="#9bc3e3", top="#7da3c7", top_hi="#c6e8fb",
+            crack="#0d1828", accent="#dcf6ff", spec="#4b6a8b"),
 }
 
 
@@ -625,7 +629,7 @@ def draw_player_frame(cfg, idx):
     elif idx == 26: state = "atk2"
     elif idx == 27: state = "atk3"
     elif idx == 28: state = "parry"
-    elif idx == 29: state = "victory"
+    elif idx == 29: state = "roll"
     elif idx == 30: state = "spawn"
     else: state = "ledge"
 
@@ -688,6 +692,39 @@ def draw_player_frame(cfg, idx):
         bob = 0; leg_f = (3, 6); leg_b = (-3, 8); arm_f = (5, -11); arm_b = (-2, -11); cape_dx = -2; cape_len = 4
     elif state == "dead":
         custom = f
+
+    if state == "roll":
+        # tucked rolling ball used for the ground roll (dash on the floor)
+        ell(d, 18, 33, 46, 61, cape_d)
+        ell(d, 20, 35, 44, 60, armor_d)
+        # wrapped cape layer
+        poly(d, [(20, 46), (25, 36), (33, 33), (30, 42), (24, 50)], cape)
+        poly(d, [(22, 50), (30, 41), (33, 44), (25, 54)], armor_d)
+        # armored shell and highlights
+        ell(d, 21, 37, 43, 59, armor)
+        ell(d, 23, 37, 37, 47, armor_h)
+        # rolled hood/helmet over upper right
+        ell(d, 32, 34, 46, 47, armor_d)
+        ell(d, 35, 36, 44, 43, armor)
+        line(d, [(36, 40), (43, 40)], (15, 14, 24, 255), 2)
+        disc(d, 40, 40, 1.2, gc)
+        # banding that makes the spin readable
+        line(d, [(23, 55), (42, 42)], trim, 2)
+        line(d, [(24, 51), (30, 57)], armor_d, 2)
+        line(d, [(27, 38), (36, 34)], trim, 1)
+        # boots tucked at the base
+        ell(d, 21, 52, 29, 60, armor_d)
+        ell(d, 37, 51, 45, 59, armor_d)
+        line(d, [(23, 56), (28, 56)], trim, 1)
+        line(d, [(39, 55), (44, 55)], trim, 1)
+        # chest flame near the core
+        disc(d, 32, 49, 2.6, gc)
+        img = outline(img)
+        img = glow(img, 32, 49, 10, gc, 35, 75)
+        ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+        disc(od, 32, 49, 1.4, (240, 253, 255, 255))
+        img = Image.alpha_composite(img, ov)
+        return img
 
     if custom is not None:
         # fallen body lying on the ground
@@ -2639,8 +2676,27 @@ def draw_boss_shattered(t, d, atk):
 BOSS_DRAWERS = [draw_boss_regent, draw_boss_titan, draw_boss_stag, draw_boss_saint, draw_boss_warden, draw_boss_devourer, draw_boss_fking, draw_boss_shattered]
 
 
+def grade_image(im, stops, mix=0.18, gamma=1.0):
+    """Palette-grade an RGBA sprite via luminance -> colour ramp, keeping alpha and some source colour."""
+    import numpy as np
+    arr = np.asarray(im.convert("RGBA"), dtype=np.float32)
+    rgb = arr[:, :, :3] / 255.0
+    a = arr[:, :, 3:4] / 255.0
+    lum = np.clip(rgb[:, :, 0] * 0.299 + rgb[:, :, 1] * 0.587 + rgb[:, :, 2] * 0.114, 0.0, 1.0) ** gamma
+    pos = np.array([st[0] for st in stops], dtype=np.float32)
+    cols = np.array([[int(st[1][j:j + 2], 16) / 255.0 for j in (1, 3, 5)] for st in stops], dtype=np.float32)
+    grad = np.stack([np.interp(lum, pos, cols[:, i]) for i in range(3)], axis=2)
+    out = np.clip((grad * (1.0 - mix) + rgb * mix) * 255.0, 0.0, 255.0).astype(np.uint8)
+    return Image.fromarray(np.concatenate([out, (a * 255.0).astype(np.uint8)], axis=2), "RGBA")
+
+
+GLOOM_STOPS = [(0.0, "#06110e"), (0.35, "#143a30"), (0.65, "#2c7256"), (0.86, "#8fe69a"), (1.0, "#f0ffe0")]
+FROST_STOPS = [(0.0, "#07111f"), (0.35, "#1a3c5e"), (0.65, "#4d86b8"), (0.86, "#bfe8ff"), (1.0, "#ffffff")]
+
+
 def make_bosses():
-    atlas = Image.new("RGBA", (8 * 128, 2 * 128), (0, 0, 0, 0))
+    # 10 boss columns: the original 8 plus two palette-forged guardians for the new regions
+    atlas = Image.new("RGBA", (10 * 128, 2 * 128), (0, 0, 0, 0))
     for i, fn in enumerate(BOSS_DRAWERS):
         for atk in (0, 1):
             img = boss_canvas()
@@ -2651,6 +2707,13 @@ def make_bosses():
                 # subtle glow only for attack frames, kept light
                 img = glow(img, 64, 60, 46, (255, 160, 80), 10, 18)
             atlas.paste(img, (i * 128, atk * 128))
+    # column 8: The Gloomroot Matriarch (emerald sister of the Hollow Stag)
+    # column 9: The Rimewrought Colossus (frozen echo of the Buried Titan)
+    for ei, (src_i, stops, gamma) in enumerate(((2, GLOOM_STOPS, 0.95), (1, FROST_STOPS, 1.0))):
+        for atk in (0, 1):
+            src = atlas.crop((src_i * 128, atk * 128, src_i * 128 + 128, atk * 128 + 128))
+            graded = grade_image(src, stops, 0.15, gamma)
+            atlas.paste(graded, ((8 + ei) * 128, atk * 128))
     save(atlas, "bosses.png")
     print("bosses done")
 

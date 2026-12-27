@@ -38,7 +38,7 @@ var flame_child_stage: int = 0              # how many bosses she has commented 
 var flame_child_rewarded: int = 0
 var archivist_rumor: bool = false           # reveal secret rooms in next region
 var endings_seen: Array = []
-var stats: Dictionary = {"kills": 0, "boss_kills": 0, "best_combo": 0, "chests": 0, "parries": 0, "lore": 0, "regions": 0, "playtime": 0.0, "ultimate_kills": 0}
+var stats: Dictionary = {"kills": 0, "boss_kills": 0, "best_combo": 0, "best_fever": 0, "chests": 0, "parries": 0, "lore": 0, "regions": 0, "playtime": 0.0, "ultimate_kills": 0}
 var essences: int = 0                       # permanent +8 max health each (boss reward material)
 var tutorial_flags: Dictionary = {}
 var first_start_seen: bool = false
@@ -106,7 +106,7 @@ func new_profile(reset_all: bool = true) -> void:
 	flame_child_rewarded = 0
 	archivist_rumor = false
 	endings_seen = []
-	stats = {"kills": 0, "boss_kills": 0, "best_combo": 0, "chests": 0, "parries": 0, "lore": 0, "regions": 0, "playtime": 0.0, "ultimate_kills": 0}
+	stats = {"kills": 0, "boss_kills": 0, "best_combo": 0, "best_fever": 0, "chests": 0, "parries": 0, "lore": 0, "regions": 0, "playtime": 0.0, "ultimate_kills": 0}
 	essences = 0
 	tutorial_flags = {}
 	first_start_seen = false
@@ -640,7 +640,7 @@ func major_lore_count() -> int:
 
 
 func all_major_lore() -> bool:
-	return major_lore_count() >= 5
+	return major_lore_count() >= DB.major_lore_total()
 
 
 func boss_was_defeated(id: String) -> bool:
@@ -661,7 +661,7 @@ func mark_boss_defeated(id: String) -> bool:
 			main_bosses_cleared.append(id)
 		if not id in boss_seen:
 			boss_seen.append(id)
-		var lore_id := "minor_" + id.replace("iron_regent", "regent").replace("buried_titan", "titan").replace("hollow_stag", "stag").replace("silent_saint", "saint").replace("eternal_warden", "warden").replace("flame_devourer", "flame_devourer").replace("forgotten_king", "forgotten_king").replace("shattered_soul", "shattered_soul")
+		var lore_id: String = DB.boss_lore_id(id)
 		if DB.LORE.has(lore_id):
 			learn_lore(lore_id)
 		# unlock next region
@@ -925,7 +925,7 @@ func from_dict(d: Dictionary) -> void:
 	archivist_rumor = bool(d.get("archivist_rumor", false))
 	endings_seen = d.get("endings_seen", [])
 	stats = d.get("stats", stats)
-	for k in ["kills", "boss_kills", "best_combo", "chests", "parries", "lore", "regions", "playtime", "ultimate_kills"]:
+	for k in ["kills", "boss_kills", "best_combo", "best_fever", "chests", "parries", "lore", "regions", "playtime", "ultimate_kills"]:
 		if not stats.has(k):
 			stats[k] = 0
 	essences = int(d.get("essences", 0))
@@ -945,6 +945,13 @@ func from_dict(d: Dictionary) -> void:
 	armor_unlocked = _clean_ids(armor_unlocked, DB.ARMOR_SETS.map(func(s): return s.id), ["fallen"])
 	lore_found = _clean_ids(lore_found, DB.LORE_ORDER, ["minor_shattering", "minor_sanctuary"])
 	unlocked_regions = _clean_ids(unlocked_regions, DB.REGIONS.map(func(r): return r.id), ["fallen"])
+	# migration for older saves: regions unlocked by already-defeated guardians re-open automatically
+	for r in DB.REGIONS:
+		var ua: String = str(r.get("unlock_after", ""))
+		if ua != "" and boss_was_defeated(ua) and not str(r.id) in unlocked_regions:
+			unlocked_regions.append(str(r.id))
+	if boss_was_defeated("eternal_warden"):
+		cinderheart_unlocked = true
 	# validate weapons
 	var valid_w: Array = []
 	for w in run.get("weapons", []):

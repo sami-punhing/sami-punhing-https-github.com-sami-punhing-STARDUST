@@ -4,6 +4,7 @@ Tiles: # solid, = one-way platform, L ladder, b breakable platform, Q breakable 
 ^ spikes, ~ liquid hazard; markers live on empty cells and are parsed by LevelGen.
 Run: python3 tools/gen_templates.py && validate templates.
 """
+import random
 W = 36
 
 class Room:
@@ -240,6 +241,175 @@ def make_split():
     return r
 
 
+def cave_roof(r, seed=1, min_clear=6, edge_clear=7, jag=2, stalactites=True):
+    """Turn a room into a cavern by growing a jagged rock roof from the top down.
+    The roof respects existing platforms, ladders, markers and solid structures, leaving
+    enough headroom above every walkable line and vertical shaft for the player's jumps."""
+    rnd = random.Random(seed)
+    Y = r.Y
+    xs = list(range(1, r.w - 1))
+    tops = []
+    for x in xs:
+        top = None
+        for y in range(2, Y):
+            if r.g[y][x] != '.':
+                top = y
+                break
+        tops.append(top)
+    caps = []
+    for i, x in enumerate(xs):
+        top = tops[i]
+        cap = Y - min_clear
+        if top is not None:
+            if r.g[top][x] == '#' and top <= Y - min_clear - 1:
+                # high existing masonry/floors: merge the rock directly into them
+                cap = min(cap, top)
+            else:
+                cap = min(cap, top - 4)
+        if x <= 2 or x >= r.w - 3:
+            cap = min(cap, Y - edge_clear)
+        caps.append(cap)
+    # The validator allows horizontal jumps of up to 5 tiles, so any high platform or
+    # ladder raises the rock roof in a 5-tile band around it. This prevents hanging rock
+    # columns from ever cutting across a valid jump route.
+    smooth = caps[:]
+    for i in range(len(xs)):
+        lo = max(0, i - 5)
+        hi = min(len(xs) - 1, i + 5)
+        best = caps[i]
+        for j in range(lo, hi + 1):
+            if caps[j] >= 2 and caps[j] < best:
+                best = caps[j]
+        smooth[i] = best
+    caps = smooth
+    base = []
+    for i, x in enumerate(xs):
+        cap = caps[i]
+        if cap < 2:
+            base.append(cap)
+            continue
+        j = 0 if (x <= 2 or x >= r.w - 3) else rnd.randint(0, jag)
+        # never let jagged variation dip below a neighbouring smoothed ceiling
+        lo = max(0, i - 2)
+        hi = min(len(xs) - 1, i + 2)
+        capmin = cap
+        for j2 in range(lo, hi + 1):
+            if caps[j2] >= 2 and caps[j2] < capmin:
+                capmin = caps[j2]
+        base.append(max(2, max(capmin, cap - j)))
+    for i, x in enumerate(xs):
+        b = base[i]
+        if b < 2:
+            continue
+        for y in range(2, b + 1):
+            if r.g[y][x] == '.':
+                r.g[y][x] = '#'
+    if stalactites:
+        for i, x in enumerate(xs):
+            if x <= 3 or x >= r.w - 4:
+                continue
+            cap = caps[i]
+            b = base[i]
+            if b < 2 or cap < 2 or b != cap:
+                continue
+            if r.g[b][x] != '#' or r.g[b + 1][x] != '.':
+                continue
+            if rnd.random() >= 0.36:
+                continue
+            length = 1 if rnd.random() < 0.65 else 2
+            for k in range(1, length + 1):
+                yy = b + k
+                if yy >= Y - 4:
+                    break
+                if r.g[yy][x] != '.':
+                    break
+                r.g[yy][x] = '#'
+            # occasional thicker stalactite tooth
+            if rnd.random() < 0.3 and x + 1 < r.w - 4:
+                if r.g[b + 1][x + 1] == '.' and b + 2 < Y - 4:
+                    r.g[b + 1][x + 1] = '#'
+    return r
+
+
+def make_cave_mouth():
+    r = Room(W, 28); Y = r.Y
+    r.pool(10, 13)
+    r.block(20, 21, Y - 2, Y)
+    r.spikes(23, 23)
+    r.ladder(6, Y - 4); r.plat(4, 8, Y - 3)
+    r.ladder(17, Y - 5); r.plat(15, 19, Y - 4)
+    r.ladder(28, Y - 6); r.plat(26, 31, Y - 5)
+    r.marks([(2, Y)], 'P')
+    r.marks([(5, Y), (15, Y), (25, Y), (33, Y)], 'T', True)
+    r.marks([(8, Y), (18, Y), (30, Y)], 'x')
+    r.marks([(18, Y - 5)], 'a')
+    r.marks([(30, Y - 6)], 'C')
+    r.marks([(8, Y - 4)], 'O')
+    r.marks([(32, Y)], 'N')
+    return r
+
+
+def make_root_hollow():
+    r = Room(W, 32); Y = r.Y
+    r.pool(12, 14)
+    r.plat(12, 14, Y - 1, 'b')
+    r.ladder(6, Y - 6); r.plat(4, 8, Y - 5)
+    r.ladder(20, Y - 5); r.plat(18, 22, Y - 4)
+    r.ladder(29, Y - 8); r.plat(26, 32, Y - 7)
+    r.ladder(10, Y - 10); r.plat(7, 9, Y - 9); r.plat(11, 13, Y - 9)
+    r.spikes(23, 23)
+    r.marks([(2, Y)], 'P')
+    r.marks([(5, Y), (16, Y), (25, Y), (33, Y)], 'T', True)
+    r.marks([(7, Y), (18, Y), (28, Y)], 'x')
+    r.marks([(8, Y - 6)], 'C')
+    r.marks([(22, Y - 5)], 'a')
+    r.marks([(12, Y - 10)], 'C')
+    r.marks([(9, Y - 10)], 'O')
+    r.marks([(30, Y - 8)], 'a')
+    r.marks([(32, Y)], 'N')
+    return r
+
+
+def make_crystal_grotto():
+    r = Room(W, 32); Y = r.Y
+    r.pool(8, 10); r.pool(22, 24)
+    r.ladder(5, Y - 6); r.plat(3, 4, Y - 5); r.plat(6, 7, Y - 5)
+    r.ladder(15, Y - 4); r.plat(13, 14, Y - 3); r.plat(16, 18, Y - 3)
+    r.ladder(29, Y - 7); r.plat(26, 28, Y - 6); r.plat(30, 32, Y - 6)
+    r.ladder(21, Y - 10); r.plat(19, 20, Y - 9); r.plat(22, 24, Y - 9)
+    r.spikes(12, 12)
+    r.marks([(2, Y)], 'P')
+    r.marks([(5, Y), (14, Y), (31, Y)], 'T', True)
+    r.marks([(6, Y), (19, Y), (30, Y)], 'x')
+    r.marks([(7, Y - 6)], 'C')
+    r.marks([(14, Y - 4)], 'a')
+    r.marks([(16, Y - 4)], 'S')
+    r.marks([(31, Y - 7)], 'a')
+    r.marks([(20, Y - 10)], 'O')
+    r.marks([(23, Y - 10)], 'C')
+    r.marks([(33, Y)], 'N')
+    return r
+
+
+def make_frozen_hollow():
+    r = Room(W, 32); Y = r.Y
+    r.pool(10, 11); r.pool(22, 23)
+    r.ladder(4, Y - 5); r.plat(2, 3, Y - 4); r.plat(5, 7, Y - 4)
+    r.ladder(15, Y - 8); r.plat(11, 14, Y - 7); r.plat(16, 19, Y - 7)
+    r.ladder(26, Y - 6); r.plat(23, 25, Y - 5); r.plat(27, 30, Y - 5)
+    r.spikes(31, 31)
+    r.marks([(2, Y)], 'P')
+    r.marks([(5, Y), (13, Y), (25, Y), (33, Y)], 'T', True)
+    r.marks([(7, Y), (18, Y), (28, Y)], 'x')
+    r.marks([(7, Y - 5)], 'C')
+    r.marks([(13, Y - 8)], 'O')
+    r.marks([(18, Y - 8)], 'a')
+    r.marks([(24, Y - 6)], 'S')
+    r.marks([(30, Y - 6)], 'C')
+    r.marks([(32, Y)], 'N')
+    return r
+
+
 def make_antechamber():
     r = Room(W, 26); Y = r.Y
     r.plat(6, 10, Y - 4); r.plat(15, 21, Y - 5); r.ladder(18, Y - 6)
@@ -249,9 +419,9 @@ def make_antechamber():
     r.marks([(19, Y - 6)], 'C')
     r.marks([(29, Y - 5)], 'C')
     r.marks([(22, Y)], 'O')
-    r.marks([(4, Y), (13, Y), (24, Y), (33, Y)], 'T', True)
+    r.marks([(4, Y), (13, Y), (24, Y)], 'T', True)
     r.marks([(7, Y - 5), (17, Y - 6), (26, Y - 5)], 'T', True)
-    r.marks([(30, Y)], 'x'); r.marks([(32, Y)], 'x')
+    r.marks([(30, Y)], 'x')
     r.marks([(12, Y)], 'x')
     return r
 
@@ -324,7 +494,17 @@ def make_heart_chamber():
 
 TEMPLATES = {}
 
+ROOF_TEMPLATES = {
+    'start': 11, 'ruins': 12, 'bridge': 13, 'vertical_up': 14, 'vertical_down': 15,
+    'checkpoint': 16, 'elite': 17, 'split': 18, 'antechamber': 19, 'cavern': 20,
+    'gauntlet': 21, 'boss_arena': 22, 'heart_chamber': 23, 'cinder_entry': 24,
+    'cave_mouth': 25, 'root_hollow': 26, 'crystal_grotto': 27, 'frozen_hollow': 28,
+}
+
 def add(name, room, extra=None):
+    if name in ROOF_TEMPLATES:
+        min_clear = 7 if name in ('boss_arena', 'heart_chamber') else 6
+        cave_roof(room, seed=ROOF_TEMPLATES[name], min_clear=min_clear)
     TEMPLATES[name] = {'rows': room.rows(), 'h': room.h, 'w': room.w}
 
 
@@ -341,6 +521,10 @@ def build():
     add('antechamber', make_antechamber())
     add('cavern', make_cavern())
     add('gauntlet', make_gauntlet())
+    add('cave_mouth', make_cave_mouth())
+    add('root_hollow', make_root_hollow())
+    add('crystal_grotto', make_crystal_grotto())
+    add('frozen_hollow', make_frozen_hollow())
     add('boss_arena', make_boss_arena())
     add('heart_chamber', make_heart_chamber())
     # cinderheart entry corridor
