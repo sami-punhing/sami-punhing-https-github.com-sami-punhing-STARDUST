@@ -148,6 +148,12 @@ func enter_region(region_id: String, seed_val: int, resume: bool = false) -> voi
 		show_toast("The flame carries you back into %s." % str(level.region.get("name", "Elarion")))
 	if region_id == "cinderheart":
 		show_toast("The Cinderheart. Two guardians bar the Eternal Flame. The Mirror Gate waits in the heart chamber.", 4.0)
+	elif not resume and region_id == "sundered_heaven":
+		show_toast("The Sundered Heaven. Here God's host broke against the Devil's legions in the first holy war. The Fallen Seraph still keeps a silent God's last command.", 4.8)
+	elif not resume and region_id == "devils_maw":
+		show_toast("The Devil's Maw. Where God cast the Morning Star down. The chains of the Eternal Flame are cracking — and his legions still guard the pit.", 4.8)
+	elif not resume and region_id == "throne_of_ruin":
+		show_toast("The Throne of Ruin. The last battlefield of the holy war. The Dying God waits on His broken throne, holding the final light of Heaven.", 4.8)
 	elif not resume and Profile.runs <= 1:
 		show_toast("Find the glowing shining door at the end of the level — press [E] at it to return to the Sanctuary. The guardian arena lies beyond it.", 4.2)
 
@@ -189,11 +195,11 @@ func open_region_select() -> void:
 			if prev.is_empty():
 				lock_text = "Sealed."
 			else:
-				lock_text = "Defeat %s in %s — or take the shining door at the end of %s — to open this path." % [str(DB.boss(str(prev.boss)).name), str(prev.name), str(prev.name)]
+				lock_text = "Defeat %s in %s — or take its shining door." % [str(DB.boss(str(prev.boss)).name), str(prev.name)]
 		infos.append({"id": r.id, "name": r.name, "subtitle": r.subtitle, "desc": r.desc, "depth": r.depth, "boss_name": str(DB.boss(str(r.boss)).name), "locked": not unlocked, "cleared": cleared, "lock_text": lock_text})
 	# Cinderheart card
 	var c_lock: bool = not Profile.cinderheart_unlocked
-	infos.append({"id": "cinderheart", "name": "The Cinderheart", "subtitle": "The Heart of the Flame", "desc": "Beyond the Eternal Warden's hall lies the chamber of the Eternal Flame itself. Two ancient guardians keep it — and the Mirror Gate hides a third. Only here can the final choice be made.", "depth": 8.0, "boss_name": "Flame Devourer & Forgotten King", "locked": c_lock, "cleared": Profile.boss_was_defeated("forgotten_king") and Profile.boss_was_defeated("flame_devourer"), "lock_text": "Defeat the Eternal Warden in the Ashen Citadel — or take the shining door at the end of the Ashen Citadel — to open the way."})
+	infos.append({"id": "cinderheart", "name": "The Cinderheart", "subtitle": "The Heart of the Flame", "desc": "Beyond the Dying God's broken throne lies the chamber of the Eternal Flame itself. Two ancient guardians keep it — and the Mirror Gate hides a third. Only here can the final choice be made.", "depth": 11.0, "boss_name": "Flame Devourer & Forgotten King", "locked": c_lock, "cleared": Profile.boss_was_defeated("forgotten_king") and Profile.boss_was_defeated("flame_devourer"), "lock_text": "Defeat the Dying God in the Throne of Ruin — or take the shining door at the end of the Throne of Ruin — to open the way."})
 	Sfx.play_ui("open")
 	ui.open_region_select(infos)
 

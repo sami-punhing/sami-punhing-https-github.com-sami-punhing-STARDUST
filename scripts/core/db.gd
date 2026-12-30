@@ -610,6 +610,27 @@ func _build_bosses() -> void:
 			"first_title": "Beyond the Cinder Gate", "first_skin": "flameforged", "first_armor": "flame", "first_upgrade": "", "first_souls": 180,
 			"soul_name": "Soul of the Eternal Warden", "pool": ["iron_verdict", "duskrend", "storm_grimoire", "blood_reaper", "ember_wand", "void_staff", "flame_launcher"],
 			"arena": "The royal threshold, wreathed in fire and broken banners."},
+		{"id": "fallen_seraph", "name": "The Fallen Seraph", "title": "Sword of a Silent God", "sprite": 3, "region": "sundered_heaven", "ai": "silent_saint", "hp": 2850.0, "dmg": 27.0,
+			"music": "boss_warden", "phases": [0.55], "weakness": "Parry her bell-volleys and holy beams back at her. When she rises to sing, dash through the light and strike before the choir answers.",
+			"intro": "Wings of broken gold unfold across the ruined nave. \"The Host fell. Heaven burned. And still I keep my oath. Kneel, or be cut down with the godless.\"",
+			"death": "\"Father... why did You stop answering?\" The seraph's sword falls first; her wings follow like pale banners.",
+			"first_title": "Sword of the Silent God", "first_skin": "ancient", "first_armor": "royal", "first_upgrade": "", "first_souls": 220,
+			"soul_name": "Soul of the Fallen Seraph", "pool": ["iron_verdict", "moonblade", "wraith_bell", "soul_cannon", "storm_grimoire", "frost_needle"],
+			"arena": "The broken nave of the First Heaven, its golden host frozen mid-fall."},
+		{"id": "morning_star", "name": "The Morning Star", "title": "The Devil Who Would Not Kneel", "sprite": 6, "region": "devils_maw", "ai": "forgotten_king", "hp": 3350.0, "dmg": 29.0,
+			"music": "boss_heart", "phases": [0.6, 0.3], "weakness": "His teleport slashes can be parried. When the chains flare, dash through the dark waves and strike before he rises again.",
+			"intro": "The chains in the pit go taut. A crowned shadow steps out of the dark, smiling with a mouth that is not there. \"God asked you to kneel. I ask only that you think for yourself. Now, which of us is the monster?\"",
+			"death": "\"I only... wanted the sky to belong to everyone...\" The crown cracks. For an instant, he is beautiful again.",
+			"first_title": "The Star Below", "first_skin": "voidborn", "first_armor": "void", "first_upgrade": "", "first_souls": 260,
+			"soul_name": "Soul of the Morning Star", "pool": ["duskrend", "blood_reaper", "void_staff", "blood_sigil", "phantom_daggers", "flame_launcher", "chainfang"],
+			"arena": "The lowest ring of the Maw, where chains of black flame keep the Devil anchored."},
+		{"id": "dying_god", "name": "The Dying God", "title": "The Last Light of Heaven", "sprite": 9, "region": "throne_of_ruin", "ai": "eternal_warden", "hp": 4200.0, "dmg": 31.0,
+			"music": "boss_shattered", "phases": [0.66, 0.33], "weakness": "Each phase opens with a parryable overhead cleave. Meteor circles can be outrun; strike his exposed heart when the light falters.",
+			"intro": "The throne is not empty. Something vast and broken turns its head, and the whole ruined heaven groans. \"I made the sky. I made the law. I made the lock that eats your dead... and I am so tired, little ember. End it. Or take my place.\"",
+			"death": "\"Then the war... is finally... over...\" The last light of Heaven gutters. Behind the broken throne, the way to the Cinderheart opens.",
+			"first_title": "The Last Light", "first_skin": "flameforged", "first_armor": "flame", "first_upgrade": "", "first_souls": 320,
+			"soul_name": "Soul of the Dying God", "pool": ["iron_verdict", "moonblade", "void_staff", "blood_sigil", "wraith_bell", "storm_grimoire", "soul_cannon", "duskrend"],
+			"arena": "The broken throne of Heaven, ringed by the wreckage of the first war."},
 		{"id": "flame_devourer", "name": "The Flame Devourer", "title": "Hunger Given Form", "sprite": 5, "region": "cinderheart", "hp": 1900.0, "dmg": 26.0,
 			"music": "boss_heart", "phases": [0.5], "weakness": "Its fire breath sweeps in one direction; dash through or behind it. Water-chilled weapons bite deeper.",
 			"intro": "Something vast uncurls inside the sunless furnace. A maw opens like a furnace door, and the air itself catches fire.",
@@ -647,7 +668,7 @@ func boss(id: String) -> Dictionary:
 func _build_regions() -> void:
 	REGIONS = [
 		{"id": "fallen", "index": 0, "name": "The Fallen Kingdom", "subtitle": "Where the Crown Lies Broken", "boss": "iron_regent",
-			"desc": "Ruined castle and abandoned city. Broken towers, collapsed bridges, guard patrols and secrets beneath the stones.",
+			"desc": "Ruined castle and city. Broken towers, collapsed bridges and guard patrols.",
 			"color": Color("#9aa6cf"), "accent": Color("#d2a35e"), "bg": "r1", "tiles": "tiles_r1", "music": "region1",
 			"hazard": "spikes", "lore": "major_fallen", "ambience": "ash", "depth": 1.0,
 			"layout": ["start", "bridge", "vertical_up", "ruins", "checkpoint", "elite", "bridge", "split", "antechamber"],
@@ -656,7 +677,7 @@ func _build_regions() -> void:
 			"features": ["Broken towers and rooftops", "Collapsed bridges", "Guard patrols", "Underground passages", "Hidden treasure rooms"],
 			"unlock_after": ""},
 		{"id": "hollow_mines", "index": 1, "name": "The Hollow Mines", "subtitle": "What Sleeps Beneath the Stone", "boss": "buried_titan",
-			"desc": "An enormous underground mining network of vertical caverns, crystal chambers, collapsing platforms and dark underground lakes.",
+			"desc": "Vertical caverns, crystal chambers and collapsing mine platforms.",
 			"color": Color("#6fb8c4"), "accent": Color("#e0a95a"), "bg": "r2", "tiles": "tiles_r2", "music": "region2",
 			"hazard": "abyss", "lore": "major_mines", "ambience": "dust", "depth": 2.0,
 			"layout": ["start", "vertical_down", "bridge", "cavern", "checkpoint", "elite", "vertical_up", "gauntlet", "antechamber"],
@@ -665,7 +686,7 @@ func _build_regions() -> void:
 			"features": ["Large vertical caverns", "Minecart rails and moving platforms", "Crystal chambers", "Collapsing platforms", "Underground lakes"],
 			"unlock_after": "iron_regent"},
 		{"id": "gloomroot_warrens", "index": 2, "name": "The Gloomroot Warrens", "subtitle": "Where the Roots Remember Hunger", "boss": "gloomroot_matriarch",
-			"desc": "A breathing labyrinth of roots and glowing fungus beneath the mines. Low cavern ceilings, hanging root roofs, spore-lit pools and hungry things that bloom in the dark.",
+			"desc": "A breathing root labyrinth of fungal caves, spores and hungry things.",
 			"color": Color("#69b07a"), "accent": Color("#c8e06a"), "bg": "r7", "tiles": "tiles_r6", "music": "region3",
 			"hazard": "poison", "lore": "major_warrens", "ambience": "fireflies", "depth": 3.0,
 			"layout": ["start", "cave_mouth", "root_hollow", "vertical_down", "cavern", "checkpoint", "elite", "crystal_grotto", "split", "antechamber"],
@@ -674,7 +695,7 @@ func _build_regions() -> void:
 			"features": ["Hanging root ceilings and fungal caves", "Spore-lit pools", "Root-choked tunnels", "Hidden fungus vaults", "A breathing warren heart"],
 			"unlock_after": "buried_titan"},
 		{"id": "cursed_forest", "index": 3, "name": "The Cursed Forest", "subtitle": "The Green Silence", "boss": "hollow_stag",
-			"desc": "A corrupted forest of tall trees, branch paths, poisonous pools, hidden shrines and root-choked caves.",
+			"desc": "Corrupted forest of branch paths, poison pools and hidden shrines.",
 			"color": Color("#7dab6e"), "accent": Color("#b07ad9"), "bg": "r3", "tiles": "tiles_r3", "music": "region3",
 			"hazard": "poison", "lore": "major_forest", "ambience": "fireflies", "depth": 4.0,
 			"layout": ["start", "split", "cavern", "bridge", "checkpoint", "elite", "vertical_up", "ruins", "antechamber"],
@@ -683,7 +704,7 @@ func _build_regions() -> void:
 			"features": ["Tall trees and branch platforming", "Poisonous pools", "Hidden shrines", "Abandoned camps", "Secret paths through roots"],
 			"unlock_after": "gloomroot_matriarch"},
 		{"id": "sunken_cathedral", "index": 4, "name": "The Sunken Cathedral", "subtitle": "A Prayer Underwater", "boss": "silent_saint",
-			"desc": "A ruined religious city fallen underground: flooded hallways, ancient bells, broken stained glass, vertical towers and hidden crypts.",
+			"desc": "Flooded cathedral city of bells, stained glass and hidden crypts.",
 			"color": Color("#6f8ebf"), "accent": Color("#e0bd6a"), "bg": "r4", "tiles": "tiles_r4", "music": "region4",
 			"hazard": "holywater", "lore": "major_cathedral", "ambience": "rain", "depth": 5.0,
 			"layout": ["start", "ruins", "vertical_up", "bridge", "checkpoint", "elite", "vertical_down", "gauntlet", "antechamber"],
@@ -692,7 +713,7 @@ func _build_regions() -> void:
 			"features": ["Large flooded cathedral", "Flooded hallways", "Ancient bells", "Broken stained glass", "Vertical towers and hidden crypts"],
 			"unlock_after": "hollow_stag"},
 		{"id": "frostveil_depths", "index": 5, "name": "The Frostveil Depths", "subtitle": "What the Cold Remembers", "boss": "rimewrought_colossus",
-			"desc": "Frozen caverns and iced-over cloisters beneath the cathedral. Pale blue tunnels, brittle bridges, frozen lakes and a silence cold enough to keep old oaths alive.",
+			"desc": "Frozen caverns, brittle bridges and a silence that keeps old oaths.",
 			"color": Color("#7fb6d9"), "accent": Color("#c8f2ff"), "bg": "r8", "tiles": "tiles_r7", "music": "region2",
 			"hazard": "abyss", "lore": "major_depths", "ambience": "dust", "depth": 6.0,
 			"layout": ["start", "frozen_hollow", "crystal_grotto", "vertical_up", "cave_mouth", "checkpoint", "elite", "bridge", "gauntlet", "antechamber"],
@@ -701,7 +722,7 @@ func _build_regions() -> void:
 			"features": ["Frozen cavern halls", "Icy lakes and brittle bridges", "Rime-crusted crystal grottos", "Frozen choir cloisters", "The Colossus's frozen nave"],
 			"unlock_after": "silent_saint"},
 		{"id": "ashen_citadel", "index": 6, "name": "The Ashen Citadel", "subtitle": "The Last Gate Before the Flame", "boss": "eternal_warden",
-			"desc": "The final enormous fortress: lava chambers, broken royal halls, ancient laboratories, war-torn battlements and corrupted flame chambers.",
+			"desc": "Lava chambers, war-torn battlements and the last gate before the Flame.",
 			"color": Color("#c46a54"), "accent": Color("#ff9a45"), "bg": "r5", "tiles": "tiles_r5", "music": "region5",
 			"hazard": "lava", "lore": "major_citadel", "ambience": "embers", "depth": 7.0,
 			"layout": ["start", "gauntlet", "bridge", "vertical_up", "checkpoint", "elite", "ruins", "split", "antechamber"],
@@ -709,6 +730,33 @@ func _build_regions() -> void:
 			"ranged": ["corrupted_mage", "flame_mage", "void_caster", "necromancer"], "elite": ["flame_golem", "corrupted_guardian", "shield_captain", "necromancer"], "rare": [],
 			"features": ["Lava chambers", "Broken royal halls", "Ancient laboratories", "War-torn battlements", "Corrupted flame chambers"],
 			"unlock_after": "rimewrought_colossus"},
+		{"id": "sundered_heaven", "index": 7, "name": "The Sundered Heaven", "subtitle": "Where the Host Fell Silent", "boss": "fallen_seraph",
+			"desc": "God's shattered host on the first battlefield of the holy war.",
+			"color": Color("#e6cf9b"), "accent": Color("#fff0c8"), "bg": "r9", "tiles": "tiles_r8", "music": "region4",
+			"hazard": "holywater", "lore": "major_godswar", "ambience": "embers", "depth": 8.0,
+			"layout": ["start", "ruins", "vertical_up", "cavern", "checkpoint", "elite", "bridge", "split", "gauntlet", "antechamber"],
+			"enemies": ["corrupted_paladin", "drowned_priest", "flying_eye", "bell_wraith", "elite_ash_guard", "corrupted_mage", "healing_cultist", "corrupted_guardian", "flame_mage"],
+			"ranged": ["drowned_priest", "flying_eye", "bell_wraith", "corrupted_mage", "healing_cultist", "flame_mage"], "elite": ["corrupted_paladin", "elite_ash_guard", "corrupted_guardian"], "rare": ["mimic_chest"],
+			"features": ["Shattered marble naves of Heaven", "Golden wings and broken halos", "Frozen host banners", "Holy-water cisterns", "The Fallen Seraph's ruined cathedral"],
+			"unlock_after": "eternal_warden"},
+		{"id": "devils_maw", "index": 8, "name": "The Devil's Maw", "subtitle": "Where the Morning Star Fell", "boss": "morning_star",
+			"desc": "The pit where the Devil fell. Black chains, legions and burning thrones.",
+			"color": Color("#d65a63"), "accent": Color("#ffb07a"), "bg": "r10", "tiles": "tiles_r9", "music": "region5",
+			"hazard": "lava", "lore": "major_devils_maw", "ambience": "embers", "depth": 9.0,
+			"layout": ["start", "vertical_down", "cavern", "bridge", "checkpoint", "elite", "gauntlet", "vertical_up", "ruins", "split", "antechamber"],
+			"enemies": ["flame_brute", "void_assassin", "blood_leaper", "void_runner", "corrupted_mage", "necromancer", "flame_mage", "void_caster", "flame_golem", "corrupted_guardian", "shield_captain"],
+			"ranged": ["corrupted_mage", "necromancer", "flame_mage", "void_caster"], "elite": ["flame_golem", "corrupted_guardian", "shield_captain", "necromancer"], "rare": ["mimic_chest"],
+			"features": ["Black chain bridges over lava", "The Devil's burning throne", "Legion barracks and iron cages", "Furnace pits and crimson windows", "The long fall to the Morning Star"],
+			"unlock_after": "fallen_seraph"},
+		{"id": "throne_of_ruin", "index": 9, "name": "The Throne of Ruin", "subtitle": "The Last Heaven", "boss": "dying_god",
+			"desc": "The last battlefield of the holy war, where God's broken throne waits.",
+			"color": Color("#cbbfa8"), "accent": Color("#ffe1a8"), "bg": "r11", "tiles": "tiles_r10", "music": "region4",
+			"hazard": "holywater", "lore": "major_godfall", "ambience": "ash", "depth": 10.0,
+			"layout": ["start", "ruins", "vertical_up", "bridge", "checkpoint", "elite", "split", "cavern", "gauntlet", "antechamber"],
+			"enemies": ["corrupted_paladin", "corrupted_guardian", "flame_brute", "void_assassin", "flame_golem", "void_runner", "bell_wraith", "corrupted_mage", "flame_mage", "void_caster", "healing_cultist"],
+			"ranged": ["bell_wraith", "corrupted_mage", "flame_mage", "void_caster", "healing_cultist"], "elite": ["corrupted_paladin", "corrupted_guardian", "flame_golem"], "rare": [],
+			"features": ["The broken throne of Heaven", "Wreckage of angels and devils", "Ashen-gold cathedral ruins", "The last battlefield of the holy war", "The Dying God's seat"],
+			"unlock_after": "morning_star"},
 	]
 	REGION_BY_ID.clear()
 	for r in REGIONS:
@@ -757,6 +805,9 @@ func _build_lore() -> void:
 		_lore("minor_merchant", "Vesper's Ledger", "Vesper claims to have sold rope to the men who hanged the last tax collector, and bandages to the ones who mourned him. 'A market,' she says, 'is the only kingdom that never falls.'", "minor", "", "merchant"),
 		_lore("minor_bonekeeper", "Morgrave's Ledger", "The Bonekeeper counts every soul that passes through the Sanctuary. She refuses to say what the number is for. 'When it is high enough,' she says, 'you will know.'", "minor", "", "bonekeeper"),
 		_lore("minor_blacksmith", "Orla's Forge", "Orla remembers forging the Iron Regent's crown. She does not remember agreeing to. 'Metal keeps promises better than people,' she says, 'so I only work with metal now.'", "minor", "", "blacksmith"),
+		_lore("major_godswar", "The War Before Elarion", "Before Elarion there was only the war between God and the Devil. God shaped the sky and demanded that every knee bow; the Devil — first and brightest of the angels, the Morning Star — refused. Heaven split. For a thousand years the hosts of God and the legions of the pit broke the firmament against each other, and neither could win.\n\nGod's last blow drove the Devil into the pit beneath the world. But the blow broke God's own heart, and from that wound fell a single spark. A young king found it in the dark and called it the Eternal Flame. Elarion was built on the grave of God and the prison of the Devil — and the holy war never ended. It only learned to speak through the Flame.", "major", "sundered_heaven", "tablet"),
+		_lore("major_devils_maw", "The Chains of the Morning Star", "The Devil is not dead. He lies chained in the lowest ring of the Maw, and the lock that holds him is the Eternal Flame — forged from the last living light of God's heart. Every soul the Flame consumes feeds the seal. Every time the Flame shatters, the chains crack a little wider.\n\nThe Morning Star whispers through the dark: God did not save you. He turned your children into a lock and never told you what the key was for. The legions in the pit still guard the chains, not to free their master, but to be ready when the war begins again.", "major", "devils_maw", "tablet"),
+		_lore("major_godfall", "The Last Heaven", "God did not vanish when the sky broke. He is dying in the broken throne at the top of the last heaven, held together by the same cycle that keeps Elarion alive. His voice is the Flame. His law is the hunger that eats your dead. He no longer knows whether He is saving creation or devouring it.\n\nThe host fell here. The legions fell here. The war ended here without ending, and all that remains is a dying father asking his children to keep the light burning. When the Dying God falls, the road to the Cinderheart opens — and the last choice of the Ashenbound begins.", "major", "throne_of_ruin", "tablet"),
 		_lore("major_warrens", "The Roots That Drink", "When the mines broke into the old roots, the Flame's hunger leaked into the soil. The Matriarch — first gardener of Elarion — bound her own body into the warren to drink the blight before it could reach the forest. Every glowing spore is a poison she has taken so that the trees above might stand one more season. The Cursed Forest is not dying by accident. It is dying because she is still holding it together.", "major", "gloomroot_warrens", "tablet"),
 		_lore("major_depths", "The Frozen Oath", "The Colossus was carved to keep the cathedral's last clean reservoir from being drunk dry by the dying city. When the Flame's heat retreated, it froze its own heart to keep the water pure and the road to the Citadel barred to the unworthy. It has forgotten warmth, not duty. Under the ice, its core still beats once a year, when the bells above fall silent.", "major", "frostveil_depths", "tablet"),
 		_lore("major_fallen", "The Regent's Last Decree", "Let it be known: the Regent did not usurp the throne. When the court turned on itself, he sealed the Eternal Flame's outer gates to keep the madness from spreading. He has guarded an empty throne ever since, because there was no one left to guard it for. The first crack in the kingdom was not made by an enemy. It was made from the inside.", "major", "fallen", "tablet"),
@@ -773,6 +824,14 @@ func _build_lore() -> void:
 		_lore("minor_warden", "The Eternal Warden", "He was the first Ashenbound. Every time the cycle turns, a new ember is sent to the Heart, and every time, he cuts it down. He has killed a hundred heroes of his own kind. He remembers all of their names, because no one else will.", "minor", "", "boss:eternal_warden"),
 		_lore("minor_flame_devourer", "The Flame Devourer", "The first thing the Eternal Flame ever consumed was a starving animal that came too close to the first hearth. It has been hungry ever since, and it has never forgiven itself.", "minor", "", "boss:flame_devourer"),
 		_lore("minor_forgotten_king", "The Forgotten King", "The first king did not want to die. He lit the Eternal Flame to keep his kingdom alive forever, and the Flame took his name as its first price. The kingdom remembers the Flame. It does not remember him.", "minor", "", "boss:forgotten_king"),
+		_lore("minor_godswar_host", "The Host That Broke", "The seraphim were the first swords of God, made to sing and never to question. When God's command fell silent mid-battle, some laid down their blades and wept. Others kept swinging, because a sword does not know how to do anything else. The Fallen Seraph is the last of those who kept swinging.", "minor", "sundered_heaven", "tablet"),
+		_lore("minor_godswar_legions", "The Devil's Argument", "God asked for faith. The Devil asked for a reason. The first angels who followed him did not want to rule creation — they wanted to be allowed to touch it. Their descendants still guard the pit, remembering a sky that belonged to everyone, before the war taught them to hate.", "minor", "devils_maw", "tablet"),
+		_lore("minor_godswar_ruin", "The Last Battlefield", "Look closely at the wreckage of heaven: angel and devil lie tangled together, their armor grown into the same stone. In the end, neither host could tell whose war they had died in. The Ashenbound walks where both armies fell — and both sides still reach for the living.", "minor", "throne_of_ruin", "tablet"),
+		_lore("minor_war_relic", "The First Wound", "The oldest scripture in Elarion is not a prayer. It is a truce written in a language no one living speaks, signed with the blood of both God and the Devil. The ink has faded, but the wound it describes still breathes beneath the world.", "minor", "", "archivist"),
+		_lore("minor_war_names", "The Names of God", "The Flame has many names in Elarion: the Eternal Flame, the Heart of Cinders, the Last Light. The oldest name is hidden in the ruins of the Sundered Heaven. It is not a word for love. It is a word for a lock.", "minor", "", "archivist"),
+		_lore("minor_seraph", "The Fallen Seraph", "She was the last captain of God's host. When God stopped answering, she kept fighting because she had never been taught to stop. Her sword remembers every soldier she cut down — and every one she failed to save.", "minor", "", "boss:fallen_seraph"),
+		_lore("minor_morning_star", "The Morning Star", "The first and brightest of God's angels, who refused to kneel to a throne that demanded love as obedience. His pride became the Devil. He still loves creation enough to burn it rather than see it kneel.", "minor", "", "boss:morning_star"),
+		_lore("minor_dying_god", "The Dying God", "The maker of the sky, broken on the throne He would not leave. His mind is the throne room; His voice is the Flame; His last command is still obeyed by soldiers who no longer know what they are fighting for. He asks the Ashenbound to take the sword from His hand.", "minor", "", "boss:dying_god"),
 		_lore("minor_shattered_soul", "The Shattered Soul", "It wears your face because it is what the Flame sees when it looks at you: the same coal, the same stubborn refusal. It is not your enemy. It is your next reflection, if you make the same choice it once did.", "minor", "", "boss:shattered_soul"),
 	]
 	for l in defs:
@@ -789,6 +848,9 @@ func major_lore_for_region(region_id: String) -> String:
 		"sunken_cathedral": return "major_cathedral"
 		"frostveil_depths": return "major_depths"
 		"ashen_citadel": return "major_citadel"
+		"sundered_heaven": return "major_godswar"
+		"devils_maw": return "major_devils_maw"
+		"throne_of_ruin": return "major_godfall"
 	return ""
 
 
@@ -809,6 +871,9 @@ func boss_lore_id(boss_id: String) -> String:
 		"silent_saint": return "minor_saint"
 		"rimewrought_colossus": return "minor_colossus"
 		"eternal_warden": return "minor_warden"
+		"fallen_seraph": return "minor_seraph"
+		"morning_star": return "minor_morning_star"
+		"dying_god": return "minor_dying_god"
 		"flame_devourer": return "minor_flame_devourer"
 		"forgotten_king": return "minor_forgotten_king"
 		"shattered_soul": return "minor_shattered_soul"
@@ -830,7 +895,7 @@ func _build_endings() -> void:
 			"text": "You take the crown of cinders from the Forgotten King's ashes and sit upon the Heart's empty throne. The Eternal Flame kneels to you — not because you are stronger, but because you understand what it is.\n\nFrom this day, the Ashenbound walks the ruined kingdom as its warden. Those who come seeking the Heart find a figure in blackened plate waiting for them, and a choice that is at least honest.\n\nCenturies from now, another ember will stand before your throne. You hope they will hate you enough to do better.",
 			"unlock_skin": "flameforged", "color": Color("#ff8b5a")},
 		"truth": {"id": "truth", "title": "ENDING IV — THE UNBOUND TRUTH", "subtitle": "The Shattered Soul is whole, and so are you.",
-			"text": "The Shattered Soul shatters — and does not scatter. Its shards turn slowly around you like a constellation remembering its shape. All seven pages of the truth burn in your chest, and for the first time, the Eternal Flame has nothing left to hide.\n\nYou do not rekindle it. You do not destroy it. You open it like a hand.\n\nThe fire that made Elarion a cage becomes a hearth that anyone may leave. Death returns, unremarkable and kind. The Ashenbound takes off the hood, and beneath it is only a person — free to rest, and free to choose the next morning.\n\nIn the Sanctuary, the Flame Child is gone. In her place, a small blue coal sits on the brazier, keeping the last watch of a story that has finally stopped repeating itself.",
+			"text": "The Shattered Soul shatters — and does not scatter. Its shards turn slowly around you like a constellation remembering its shape. All ten pages of the truth burn in your chest, and for the first time, the Eternal Flame has nothing left to hide.\n\nYou do not rekindle it. You do not destroy it. You open it like a hand.\n\nThe fire that made Elarion a cage becomes a hearth that anyone may leave. Death returns, unremarkable and kind. The Ashenbound takes off the hood, and beneath it is only a person — free to rest, and free to choose the next morning.\n\nIn the Sanctuary, the Flame Child is gone. In her place, a small blue coal sits on the brazier, keeping the last watch of a story that has finally stopped repeating itself.",
 			"unlock_skin": "voidborn", "color": Color("#e0c8ff")},
 	}
 

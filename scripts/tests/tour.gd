@@ -26,12 +26,12 @@ func prep_profile() -> void:
 	Profile.essences = 3
 	Profile.deaths = 4
 	Profile.runs = 9
-	Profile.unlocked_regions = ["fallen", "hollow_mines", "gloomroot_warrens", "cursed_forest", "sunken_cathedral", "frostveil_depths", "ashen_citadel"]
+	Profile.unlocked_regions = ["fallen", "hollow_mines", "gloomroot_warrens", "cursed_forest", "sunken_cathedral", "frostveil_depths", "ashen_citadel", "sundered_heaven", "devils_maw", "throne_of_ruin"]
 	Profile.cinderheart_unlocked = true
-	Profile.main_bosses_cleared = ["iron_regent", "buried_titan", "gloomroot_matriarch", "hollow_stag", "silent_saint", "rimewrought_colossus", "eternal_warden"]
-	for bid in ["iron_regent", "buried_titan", "gloomroot_matriarch", "hollow_stag", "silent_saint", "rimewrought_colossus", "eternal_warden", "flame_devourer"]:
+	Profile.main_bosses_cleared = ["iron_regent", "buried_titan", "gloomroot_matriarch", "hollow_stag", "silent_saint", "rimewrought_colossus", "eternal_warden", "fallen_seraph", "morning_star", "dying_god"]
+	for bid in ["iron_regent", "buried_titan", "gloomroot_matriarch", "hollow_stag", "silent_saint", "rimewrought_colossus", "eternal_warden", "fallen_seraph", "morning_star", "dying_god", "flame_devourer"]:
 		Profile.bosses_defeated[bid] = 1
-	Profile.boss_seen = ["iron_regent", "buried_titan", "gloomroot_matriarch", "hollow_stag", "silent_saint", "rimewrought_colossus", "eternal_warden", "flame_devourer", "forgotten_king"]
+	Profile.boss_seen = ["iron_regent", "buried_titan", "gloomroot_matriarch", "hollow_stag", "silent_saint", "rimewrought_colossus", "eternal_warden", "fallen_seraph", "morning_star", "dying_god", "flame_devourer", "forgotten_king"]
 	for sid in DB.ARMOR_SETS:
 		if not sid.id in Profile.armor_unlocked:
 			Profile.armor_unlocked.append(str(sid.id))
@@ -312,6 +312,28 @@ func run(m) -> int:
 	Input.action_release("move_right")
 	await wait(4)
 	await snap("32_ashen_citadel")
+	# 7b. holy war arc: sundered heaven, devil's maw, throne of ruin
+	main.travel_to_region("sundered_heaven")
+	await wait(75)
+	Input.action_press("move_right")
+	await wait(50)
+	Input.action_release("move_right")
+	await wait(4)
+	await snap("32b_sundered_heaven")
+	main.travel_to_region("devils_maw")
+	await wait(75)
+	Input.action_press("move_right")
+	await wait(50)
+	Input.action_release("move_right")
+	await wait(4)
+	await snap("32c_devils_maw")
+	main.travel_to_region("throne_of_ruin")
+	await wait(75)
+	Input.action_press("move_right")
+	await wait(50)
+	Input.action_release("move_right")
+	await wait(4)
+	await snap("32d_throne_of_ruin")
 	# 8. cinderheart
 	main.travel_to_region("cinderheart")
 	await wait(75)

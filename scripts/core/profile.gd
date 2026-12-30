@@ -669,7 +669,7 @@ func mark_boss_defeated(id: String) -> bool:
 			for r in DB.REGIONS:
 				if str(r.unlock_after) == id and not r.id in unlocked_regions:
 					unlocked_regions.append(r.id)
-		if id == "eternal_warden":
+		if id == "dying_god":
 			cinderheart_unlocked = true
 	save_profile()
 	profile_changed.emit()

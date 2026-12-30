@@ -407,6 +407,12 @@ static func _add_decor_props(out: Dictionary, rng: RandomNumberGenerator, cinder
 		theme_props = [18, 13, 14, 31, 12, 11, 23]
 	elif region_id == "frostveil_depths":
 		theme_props = [16, 17, 10, 29, 32, 19, 20]
+	elif region_id == "sundered_heaven":
+		theme_props = [16, 17, 10, 29, 19, 11, 20]
+	elif region_id == "devils_maw":
+		theme_props = [9, 10, 19, 20, 23, 30, 15]
+	elif region_id == "throne_of_ruin":
+		theme_props = [16, 17, 10, 29, 23, 20, 15]
 	else:
 		theme_props = [10, 9, 19, 11, 20, 15, 5]
 	for si in range(1, out.sections.size() - 1):

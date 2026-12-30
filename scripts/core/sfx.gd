@@ -79,6 +79,12 @@ const SFX_ALIASES := {
 	"boss_die_gloomroot_matriarch": "boss_die_hollow_stag",
 	"boss_intro_rimewrought_colossus": "boss_intro_buried_titan",
 	"boss_die_rimewrought_colossus": "boss_die_buried_titan",
+	"boss_intro_fallen_seraph": "boss_intro_silent_saint",
+	"boss_die_fallen_seraph": "boss_die_silent_saint",
+	"boss_intro_morning_star": "boss_intro_forgotten_king",
+	"boss_die_morning_star": "boss_die_forgotten_king",
+	"boss_intro_dying_god": "boss_intro_eternal_warden",
+	"boss_die_dying_god": "boss_die_eternal_warden",
 }
 
 

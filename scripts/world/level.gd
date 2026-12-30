@@ -1355,6 +1355,12 @@ func _profile_event_spawn_guards(ev: Dictionary, count: int, elite_focus: bool) 
 				eid = "phantom_wolf"
 			elif roster_region == "sunken_cathedral":
 				eid = "corrupted_paladin"
+			elif roster_region == "sundered_heaven":
+				eid = "corrupted_paladin"
+			elif roster_region == "devils_maw":
+				eid = "void_assassin"
+			elif roster_region == "throne_of_ruin":
+				eid = "corrupted_guardian"
 			else:
 				eid = "rust_knight"
 			is_elite = true

@@ -14,16 +14,21 @@ const THEMES := {
 	"shattered_soul": Color("#bfe9ff"),
 	"gloomroot_matriarch": Color("#9be07a"),
 	"rimewrought_colossus": Color("#9fe6ff"),
+	"fallen_seraph": Color("#ffe7a8"),
+	"morning_star": Color("#ff5a6e"),
+	"dying_god": Color("#ffe9c0"),
 }
 const BOSS_SCALE := {
 	"iron_regent": 1.5, "buried_titan": 1.8, "hollow_stag": 1.56, "silent_saint": 1.5,
 	"eternal_warden": 1.66, "flame_devourer": 1.7, "forgotten_king": 1.52, "shattered_soul": 1.56,
 	"gloomroot_matriarch": 1.58, "rimewrought_colossus": 1.82,
+	"fallen_seraph": 1.55, "morning_star": 1.56, "dying_god": 1.95,
 }
 const IDLE_SPEED := {
 	"iron_regent": 92.0, "buried_titan": 50.0, "hollow_stag": 112.0, "silent_saint": 66.0,
 	"eternal_warden": 98.0, "flame_devourer": 108.0, "forgotten_king": 102.0, "shattered_soul": 110.0,
 	"gloomroot_matriarch": 108.0, "rimewrought_colossus": 54.0,
+	"fallen_seraph": 68.0, "morning_star": 104.0, "dying_god": 62.0,
 }
 const PHASE_POOLS := {
 	"iron_regent": [
@@ -831,6 +836,12 @@ func _setup_cast_theme() -> void:
 			_cast_color = Color("#b6f27a"); _cast_element = "poison"; _cast_kind = "thorn"
 		"rimewrought_colossus":
 			_cast_color = Color("#a8e4ff"); _cast_element = "ice"; _cast_kind = "shard"
+		"fallen_seraph":
+			_cast_color = Color("#ffe7a8"); _cast_element = "holy"; _cast_kind = "orb"
+		"morning_star":
+			_cast_color = Color("#ff6a5a"); _cast_element = "fire"; _cast_kind = "fire_orb"
+		"dying_god":
+			_cast_color = Color("#ffe9c0"); _cast_element = "holy"; _cast_kind = "orb"
 
 
 func _setup_pat_step() -> void:
@@ -1286,6 +1297,9 @@ func _summon_adds() -> void:
 		"shattered_soul": adds = ["void_assassin", "phantom_wolf"]
 		"gloomroot_matriarch": adds = ["thorn_stalker", "cave_crawler"]
 		"rimewrought_colossus": adds = ["crystal_spider", "drowned_knight"]
+		"fallen_seraph": adds = ["bell_wraith", "corrupted_paladin"]
+		"morning_star": adds = ["void_assassin", "flame_brute"]
+		"dying_god": adds = ["corrupted_guardian", "flame_mage"]
 	if adds.is_empty():
 		return
 	# prune dead references
